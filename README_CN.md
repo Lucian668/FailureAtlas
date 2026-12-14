@@ -49,3 +49,7 @@ python -m failureatlas.boundary2d --model euler --depth 8 --budget 1025
 ```
 
 详见 [Stage 04 验收报告](docs/stage-04-report.md)。认证结论限于当前两个解析模型，不适用于任意黑箱函数。
+
+## Stage 05：跨领域失效机制图谱
+
+从首页进入“失效机制图谱”，或访问 `http://localhost:8000/graph/`。当前图谱收录全部十个已有实验、九类数学机理和两类证据局限，共21条经过整理的关联。支持双语检索、节点选择、邻接关系图、关联路径查询和完整 JSON 导出。每条边均有中英文解释及固定源码版本。默认路径只包含机理关联，证据局限关联须主动启用，避免将证据性质相同误解为因果机理相同。详见[图谱协议](docs/graph-protocol.md)与[验收报告](docs/stage-05-report.md)。

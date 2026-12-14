@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-alpha.5 — evidence-linked mechanism graph
+- Bilingual graph of 10 experiments, 9 mechanisms, 2 evidence limitations and 21 curated links.
+- Stable experiment deep links, cross-language search, typed path discovery and revision-pinned evidence.
+- Six graph validation tests, offline browser checks and CI / scheduled verification integration.
+- Stage 04 remote CI passed; Actions-backed Pages is still not configured.
+
 ## 0.1.0-alpha.4 — certified 2D boundary explorer
 - Exact integer extrema and budgeted quadtree partitioning for Euler and circle boundaries.
 - Bilingual interactive area bounds, inspection, JSON export and shared language preference.

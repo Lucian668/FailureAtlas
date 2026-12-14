@@ -40,6 +40,12 @@ node --test tests/test_labs.cjs tests/test_boundary2d.cjs
 
 See [Stage 04 report](docs/stage-04-report.md) for derivations, quantitative results, limitations and local browser checks. This is not yet a general black-box certification engine.
 
+## Failure mechanism graph (Stage 05)
+
+Open `http://localhost:8000/graph/` or follow Mechanism graph in the navigation. The bilingual graph includes all ten existing experiments, nine mathematical mechanisms and two evidence limitations, connected by 21 curated links. Search either language, inspect direct neighbors and the pinned source revision, find shortest connection paths (mechanism-only by default), and export the canonical JSON. These are explanatory associations, not inferred causal claims.
+
+Run `node --test tests/test_graph.cjs` to verify structure, evidence types, stable links and experiment coverage. See [graph protocol](docs/graph-protocol.md) and [Stage 05 report](docs/stage-05-report.md).
+
 ## Search tools
 
 ```sh

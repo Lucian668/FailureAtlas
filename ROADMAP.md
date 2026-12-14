@@ -33,9 +33,14 @@
 - [x] Analytical area checks, cross-language parity and offline browser checks.
 - [ ] General interval-bound plugin interface and black-box heuristic search (separate evidence grades).
 
-## Stage 05–06 — knowledge graph, plugin SDK and community
+## Stage 05 — mechanism graph
+- [x] Bilingual graph, typed relations, stable links and pinned evidence sources.
+- [x] Cross-experiment search and path discovery with opt-in evidence-limit relations.
+- [x] Graph validation tests and contribution protocol.
+- [ ] Per-edge provenance revisions, formal ontology and external references.
+
+## Stage 06 — plugin SDK and community
 - Versioned plugin API, sandboxed experiment runner, provenance manifests.
-- Graph of shared failure mechanisms; cross-experiment indexing and comparisons.
 - Pilot property-based search, stochastic benchmarks, and experiment review workflow.
 
 ## Long term

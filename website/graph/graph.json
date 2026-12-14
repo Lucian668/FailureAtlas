@@ -1,0 +1,511 @@
+{
+  "schema_version": "1.0.0",
+  "revision": "2026-12-14-stage05",
+  "source_revision": "216434a989fccb9784883de3ee6f7cc739b6b0bf",
+  "nodes": [
+    {
+      "id": "M-ITER",
+      "kind": "mechanism",
+      "title": {
+        "en": "Iterative amplification",
+        "zh": "迭代误差放大"
+      },
+      "description": {
+        "en": "A perturbation is multiplied by an iteration factor or propagated by an iteration matrix. Stability depends on the relevant spectral condition.",
+        "zh": "扰动经迭代因子或迭代矩阵逐步传播，稳定性取决于相应的谱条件。"
+      }
+    },
+    {
+      "id": "M-DIFF",
+      "kind": "mechanism",
+      "title": {
+        "en": "Discretization trade-off",
+        "zh": "离散化误差权衡"
+      },
+      "description": {
+        "en": "Reducing a discretization step can reduce truncation error while increasing the impact of rounding.",
+        "zh": "减小离散步长可以降低截断误差，也可能增强舍入误差的影响。"
+      }
+    },
+    {
+      "id": "M-CANCEL",
+      "kind": "mechanism",
+      "title": {
+        "en": "Subtractive cancellation",
+        "zh": "相消与舍入"
+      },
+      "description": {
+        "en": "Subtracting close floating-point values can leave a result dominated by previously accumulated rounding errors.",
+        "zh": "相近浮点数相减时，原先累积的舍入误差可能在差值中占据主导。"
+      }
+    },
+    {
+      "id": "M-NODES",
+      "kind": "mechanism",
+      "title": {
+        "en": "Interpolation geometry",
+        "zh": "插值节点几何"
+      },
+      "description": {
+        "en": "The distribution of interpolation nodes and polynomial degree affect the behavior of the interpolant.",
+        "zh": "插值节点的分布及多项式次数共同影响插值多项式的行为。"
+      }
+    },
+    {
+      "id": "M-MULT",
+      "kind": "mechanism",
+      "title": {
+        "en": "Multiplicity of tests",
+        "zh": "多重检验风险"
+      },
+      "description": {
+        "en": "The probability of at least one false rejection depends on the joint behavior of multiple tests.",
+        "zh": "至少一次错误拒绝的概率取决于多个检验的联合行为。"
+      }
+    },
+    {
+      "id": "M-MIX",
+      "kind": "mechanism",
+      "title": {
+        "en": "Mixture weighting",
+        "zh": "混合权重"
+      },
+      "description": {
+        "en": "Marginal comparisons combine conditional effects with group-specific weights.",
+        "zh": "总体比较同时受到条件效应和各组混合权重的影响。"
+      }
+    },
+    {
+      "id": "M-GREED",
+      "kind": "mechanism",
+      "title": {
+        "en": "Local versus global choice",
+        "zh": "局部选择与全局最优"
+      },
+      "description": {
+        "en": "An optimal immediate choice need not extend to a globally optimal solution.",
+        "zh": "当前最优选择未必能延伸为全局最优解。"
+      }
+    },
+    {
+      "id": "M-BASIN",
+      "kind": "mechanism",
+      "title": {
+        "en": "Initial-state dependence",
+        "zh": "初始状态依赖"
+      },
+      "description": {
+        "en": "Nonlinear iterations can have distinct attraction basins or unstable trajectories.",
+        "zh": "非线性迭代可以具有不同吸引域或不稳定的轨道。"
+      }
+    },
+    {
+      "id": "M-BIF",
+      "kind": "mechanism",
+      "title": {
+        "en": "Nonlinear bifurcation",
+        "zh": "非线性分岔"
+      },
+      "description": {
+        "en": "Changing a control parameter can change the long-run behavior of a nonlinear map.",
+        "zh": "改变控制参数可能改变非线性映射的长期行为。"
+      }
+    },
+    {
+      "id": "E-FINITE",
+      "kind": "scope",
+      "title": {
+        "en": "Finite computational evidence",
+        "zh": "有限计算证据"
+      },
+      "description": {
+        "en": "Finite samples, finite iteration windows and bounded absence checks do not alone establish universal or asymptotic conclusions.",
+        "zh": "有限采样、有限迭代及有界范围内未发现反例，本身不足以确立全称命题或渐近结论。"
+      }
+    },
+    {
+      "id": "E-ASSUME",
+      "kind": "scope",
+      "title": {
+        "en": "Assumption-dependent guarantees",
+        "zh": "依赖假设的保证"
+      },
+      "description": {
+        "en": "A guarantee applies only within the conditions of its derivation; a different model requires independent analysis.",
+        "zh": "数学保证只适用于其推导条件；模型变化后需要独立分析。"
+      }
+    },
+    {
+      "id": "FA-NUM-0001",
+      "kind": "experiment",
+      "domain": "numerical",
+      "title": {
+        "en": "Explicit Euler stability",
+        "zh": "显式欧拉法稳定性"
+      },
+      "description": {
+        "en": "Exact factor q=1−2h for the chosen scalar equation.",
+        "zh": "给定标量方程的精确放大因子 q=1−2h。"
+      },
+      "evidence": "exact",
+      "href": "../index.html?experiment=FA-NUM-0001#lab",
+      "source": "failureatlas/experiments.py"
+    },
+    {
+      "id": "FA-NUM-0002",
+      "kind": "experiment",
+      "domain": "numerical",
+      "title": {
+        "en": "Finite-difference cancellation",
+        "zh": "中心差分与舍入误差"
+      },
+      "description": {
+        "en": "Numerical derivative error versus step size.",
+        "zh": "数值微分误差随步长的变化。"
+      },
+      "evidence": "sampled",
+      "href": "../index.html?experiment=FA-NUM-0002#lab",
+      "source": "failureatlas/experiments.py"
+    },
+    {
+      "id": "FA-NUM-0003",
+      "kind": "experiment",
+      "domain": "numerical",
+      "title": {
+        "en": "Runge phenomenon",
+        "zh": "Runge 插值现象"
+      },
+      "description": {
+        "en": "Maximum error on a fixed 401-point grid.",
+        "zh": "固定 401 点网格上的最大误差。"
+      },
+      "evidence": "sampled",
+      "href": "../index.html?experiment=FA-NUM-0003#lab",
+      "source": "failureatlas/experiments.py"
+    },
+    {
+      "id": "FA-NUM-0004",
+      "kind": "experiment",
+      "domain": "numerical",
+      "title": {
+        "en": "Jacobi spectral boundary",
+        "zh": "Jacobi 迭代谱半径边界"
+      },
+      "description": {
+        "en": "Spectral radius |c| for the symmetric two-variable model.",
+        "zh": "对称二元模型的谱半径 |c|。"
+      },
+      "evidence": "exact",
+      "href": "../index.html?experiment=FA-NUM-0004#lab",
+      "source": "failureatlas/experiments.py"
+    },
+    {
+      "id": "FA-OPT-0001",
+      "kind": "experiment",
+      "domain": "optimization",
+      "title": {
+        "en": "Gradient descent stability",
+        "zh": "梯度下降学习率边界"
+      },
+      "description": {
+        "en": "Exact contraction factor for f(x)=x²/2.",
+        "zh": "二次目标 f(x)=x²/2 的精确收缩因子。"
+      },
+      "evidence": "exact",
+      "href": "../index.html?experiment=FA-OPT-0001#lab",
+      "source": "failureatlas/experiments.py"
+    },
+    {
+      "id": "FA-OPT-0002",
+      "kind": "experiment",
+      "domain": "optimization",
+      "title": {
+        "en": "Greedy coin counterexample",
+        "zh": "贪心找零最小反例"
+      },
+      "description": {
+        "en": "Exact dynamic programming and bounded enumeration.",
+        "zh": "精确动态规划与有界枚举。"
+      },
+      "evidence": "bounded",
+      "href": "../labs/#FA-OPT-0002",
+      "source": "website/labs/model.js"
+    },
+    {
+      "id": "FA-STAT-0001",
+      "kind": "experiment",
+      "domain": "statistics",
+      "title": {
+        "en": "Multiple testing",
+        "zh": "多重检验与假阳性"
+      },
+      "description": {
+        "en": "Family-wise error under independent true null hypotheses.",
+        "zh": "独立且为真的原假设下的族错误率。"
+      },
+      "evidence": "exact",
+      "href": "../index.html?experiment=FA-STAT-0001#lab",
+      "source": "failureatlas/experiments.py"
+    },
+    {
+      "id": "FA-STAT-0002",
+      "kind": "experiment",
+      "domain": "statistics",
+      "title": {
+        "en": "Simpson reversal",
+        "zh": "Simpson 悖论"
+      },
+      "description": {
+        "en": "Exact weighted comparison for a two-stratum constructed example.",
+        "zh": "双层构造例中的精确加权比较。"
+      },
+      "evidence": "exact",
+      "href": "../index.html?experiment=FA-STAT-0002#lab",
+      "source": "failureatlas/experiments.py"
+    },
+    {
+      "id": "FA-DYN-0001",
+      "kind": "experiment",
+      "domain": "dynamics",
+      "title": {
+        "en": "Newton attraction basins",
+        "zh": "Newton 法复平面吸引域"
+      },
+      "description": {
+        "en": "Finite-budget root classification for z³−1.",
+        "zh": "对 z³−1 在有限预算内进行根的分类。"
+      },
+      "evidence": "sampled",
+      "href": "../labs/#FA-DYN-0001",
+      "source": "website/labs/model.js"
+    },
+    {
+      "id": "FA-DYN-0002",
+      "kind": "experiment",
+      "domain": "dynamics",
+      "title": {
+        "en": "Logistic bifurcation",
+        "zh": "Logistic 分岔"
+      },
+      "description": {
+        "en": "Finite transient removal and finite-time Lyapunov estimate.",
+        "zh": "有限暂态迭代后的采样及有限时间 Lyapunov 指数。"
+      },
+      "evidence": "sampled",
+      "href": "../labs/#FA-DYN-0002",
+      "source": "website/labs/model.js"
+    }
+  ],
+  "edges": [
+    {
+      "source": "FA-NUM-0001",
+      "target": "M-ITER",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "The exact scalar recurrence multiplies perturbations by 1−2h at every step.",
+        "zh": "精确标量递推每一步将扰动乘以 1−2h。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-OPT-0001",
+      "target": "M-ITER",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "The quadratic gradient iteration multiplies the current error by 1−η.",
+        "zh": "二次目标的梯度迭代将当前误差乘以 1−η。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-NUM-0004",
+      "target": "M-ITER",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "The two-dimensional error evolves by a matrix whose spectral radius is |c|.",
+        "zh": "二维误差由谱半径为 |c| 的矩阵递推。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-NUM-0001",
+      "target": "E-ASSUME",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "The exact stability threshold uses the specified scalar equation and decay coefficient.",
+        "zh": "精确稳定阈值依赖给定的标量方程和衰减系数。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-OPT-0001",
+      "target": "E-ASSUME",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "The displayed threshold is derived for this quadratic objective, not arbitrary losses.",
+        "zh": "所示阈值针对该二次目标推导，并非任意损失函数的阈值。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-NUM-0004",
+      "target": "E-ASSUME",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "The matrix and spectral radius belong to the symmetric two-variable family.",
+        "zh": "迭代矩阵与谱半径属于所设对称二元矩阵族。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-NUM-0002",
+      "target": "M-DIFF",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Central difference has second-order truncation error; very small h magnifies rounding effects.",
+        "zh": "中心差分具有二阶截断误差；过小的 h 会放大舍入影响。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-NUM-0002",
+      "target": "M-CANCEL",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Subtraction in the centered numerator followed by division by 2h exposes rounding error.",
+        "zh": "中心差分分子中的相减再除以 2h，使舍入误差显现。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-NUM-0002",
+      "target": "E-FINITE",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "The observed errors are specific to sampled steps and the floating-point environment.",
+        "zh": "误差观测依赖于采样步长和浮点环境。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-NUM-0003",
+      "target": "M-NODES",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "The reference experiment changes degree using equispaced nodes; large endpoint error can appear.",
+        "zh": "参考实验采用等距节点改变次数，区间端部可能出现较大误差。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-NUM-0003",
+      "target": "E-FINITE",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "The sampled maximum error is not a rigorous supremum bound.",
+        "zh": "采样最大误差不是严格的上确界界。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-STAT-0001",
+      "target": "M-MULT",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "For independent true nulls the exact family-wise probability is 1−(1−α)^m.",
+        "zh": "独立真原假设下的族错误率精确为 1−(1−α)^m。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-STAT-0001",
+      "target": "E-ASSUME",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "The product formula uses independence and true null hypotheses.",
+        "zh": "乘积公式依赖独立性及原假设均为真。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-STAT-0002",
+      "target": "M-MIX",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Both conditional advantages equal 0.1 while group-specific mixture weights differ.",
+        "zh": "两个层内的优势均为 0.1，但组间混合权重不同。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-OPT-0002",
+      "target": "M-GREED",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "For coins {1,3,4}, amount 6 takes three greedy coins versus two optimal coins.",
+        "zh": "面额 {1,3,4} 时，金额 6 的贪心解需三枚，最优解只需两枚。"
+      },
+      "evidence_source": "website/labs/model.js"
+    },
+    {
+      "source": "FA-OPT-0002",
+      "target": "E-FINITE",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "A found witness is minimal by ordered exact search; absence within a finite bound proves only bounded absence.",
+        "zh": "有序精确搜索可证明已找到反例的最小性；无反例时仅能排除已搜索范围。"
+      },
+      "evidence_source": "website/labs/model.js"
+    },
+    {
+      "source": "FA-DYN-0001",
+      "target": "M-BASIN",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Different initial complex values converge to different roots in the sampled basin picture.",
+        "zh": "采样吸引域图中，不同复数初值收敛至不同的根。"
+      },
+      "evidence_source": "website/labs/model.js"
+    },
+    {
+      "source": "FA-DYN-0001",
+      "target": "E-FINITE",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "An unresolved pixel is not a proof that its initial state diverges.",
+        "zh": "未确认收敛的像素不构成该初值发散的证明。"
+      },
+      "evidence_source": "website/labs/model.js"
+    },
+    {
+      "source": "FA-DYN-0002",
+      "target": "M-BIF",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "The diagram shows distinct sampled long-run patterns as r varies.",
+        "zh": "分岔图展示 r 变化时不同的长期行为采样模式。"
+      },
+      "evidence_source": "website/labs/model.js"
+    },
+    {
+      "source": "FA-DYN-0002",
+      "target": "M-ITER",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "The finite-time Lyapunov estimate averages log |r(1−2x)|, the local derivative magnitude.",
+        "zh": "有限时间 Lyapunov 指数对局部导数模的对数 log |r(1−2x)| 取平均。"
+      },
+      "evidence_source": "website/labs/model.js"
+    },
+    {
+      "source": "FA-DYN-0002",
+      "target": "E-FINITE",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "A positive finite-time estimate at the fixed initial state is not a proof of chaos.",
+        "zh": "固定初值的有限时间指数为正不是混沌的严格证明。"
+      },
+      "evidence_source": "website/labs/model.js"
+    }
+  ]
+}
