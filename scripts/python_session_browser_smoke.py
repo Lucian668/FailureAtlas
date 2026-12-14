@@ -18,6 +18,17 @@ with sync_playwright() as p:
     for source in ['x = 42','print(x)']:
         page.locator('#nb-add button').nth(2).click();c=page.locator('.nb-cell[data-kind="code"]').last;c.locator('textarea').fill(source);c.locator('select').last.select_option('python');c.get_by_text('运行单元',exact=True).click();expect(c.locator('pre').first).to_be_visible(timeout=12000)
     expect(page.locator('.nb-cell[data-kind="code"]').last.locator('pre')).to_have_text('42\n');expect(page.locator('#nb-kernel-count')).to_contain_text('2');expect(page.locator('#nb-kernel-state')).to_have_text('会话就绪')
+    expect(page.locator('#nb-audit [data-state="observed"] strong')).to_have_text('2')
+    first=page.locator('.nb-cell[data-kind="code"]').first
+    first.locator('textarea').fill('x = 43')
+    expect(page.locator('#nb-kernel-count')).to_contain_text('0')
+    expect(page.locator('[data-nb-observation]')).to_have_count(0)
+    expect(page.locator('#nb-audit [data-state="pending"] strong')).to_have_text('2')
+    first.locator('textarea').fill('x = 42')
+    for c in page.locator('.nb-cell[data-kind="code"]').all():
+        c.get_by_text('运行单元',exact=True).click()
+        expect(c.locator('pre').first).to_be_visible(timeout=12000)
+    expect(page.locator('#nb-audit [data-state="observed"] strong')).to_have_text('2')
     # Snapshot stores observations, not the live environment.
     page.locator('#nb-title').fill('会话控制测试（模拟运行时）');page.locator('#nb-save').click();page.locator('#nb-kernel-reset').click();expect(page.locator('#nb-kernel-count')).to_contain_text('0');page.locator('.nb-cell[data-kind="code"]').last.get_by_text('运行单元',exact=True).click();expect(page.locator('.nb-cell[data-kind="code"]').last.locator('pre')).to_contain_text('NameError: x',timeout=12000)
     expect(page.locator('#nb-kernel-state')).to_have_text('尚未启动')
