@@ -12,3 +12,31 @@ test('markdown includes references, chart counts, latex and observed output labe
 test('recorded output is bounded, code-only and restored as data',()=>{const o={status:'ok',stdout:'2\n',stderr:'',error:'',duration:1};const n=N.validate({...notebook,observations:{c2:o}});assert.deepEqual(n.observations.c2,o);assert.throws(()=>N.validate({...notebook,observations:{c1:o}}));assert.throws(()=>N.validate({...notebook,observations:{c2:{...o,stdout:'x'.repeat(65537)}}}));});
 test('referenced dataset cannot be removed from saved project',()=>{let a=P.create(P.empty(),'p1','test',asset.date);a=P.add(a,'p1',asset);a=P.add(a,'p1',{...asset,id:'n1',kind:'notebook',data:notebook});assert.throws(()=>P.remove(a,'p1','d1'));a=P.remove(a,'p1','n1');assert.equal(P.remove(a,'p1','d1').projects[0].items.length,0);});
 test('three-way dataset diagnosis excludes final test and maps fit explicitly',()=>{const d=N.dataset({schema:'fa-dataset-1',name:'split.csv',delimiter:',',text:'split,truth,prediction\ndiscovery,1,2\nfit,2,3\ntest,999,999\n'});const scoped=N.diagnosticDataset(d);assert.equal(scoped.scoped,true);assert.equal(scoped.data.rows,2);assert.ok(!scoped.data.text.includes('999'));assert.match(scoped.data.text,/validation/);assert.equal(d.rows,3);assert.equal(N.diagnosticDataset(ds).scoped,false);});
+
+test('audit distinguishes configuration readiness from recorded and failed observations',()=>{
+ const result={status:'ok',stdout:'2',stderr:'',error:'',duration:1};
+ const n=N.audit(notebook,[asset],{c2:result});
+ assert.deepEqual(n.counts,{ready:2,pending:0,observed:1,failed:0,blocked:0});
+ assert.equal(n.verified,false);assert.equal(n.entries[1].observation.verified,false);
+ assert.equal(N.audit(notebook,[asset],{c2:{...result,status:'timeout'}}).counts.failed,1);
+ assert.equal(N.audit(notebook,[asset],{}).counts.pending,1);
+ assert.equal(N.audit(notebook,[],{c2:result}).counts.blocked,2);
+});
+test('audit identifies wrong asset kinds, missing columns, empty code and unlinked evidence',()=>{
+ const n={...notebook,cells:[{...notebook.cells[0],column:'absent'},{...notebook.cells[1],source:'   '},{id:'ev',kind:'evidence',source:'',asset:null}]};
+ assert.equal(N.audit(n,[asset],{}).counts.blocked,3);
+ assert.equal(N.audit(notebook,[{...asset,kind:'report'}],{}).counts.blocked,2);
+});
+test('code changes invalidate shared observations conservatively without mutating input',()=>{
+ const r={c1:{status:'ok',execution:'shared-python'},c2:{status:'ok',execution:'shared-python'},c3:{status:'ok'}};
+ assert.deepEqual(N.invalidate(r,'c1',true),{c3:r.c3});
+ assert.deepEqual(N.invalidate(r,'c3',false),{c1:r.c1,c2:r.c2});
+ assert.deepEqual(N.invalidate(r,null,true),{c3:r.c3});
+ assert.equal(Object.keys(r).length,3);
+});
+test('markdown export retains other cells when a chart is incomplete or missing',()=>{
+ const n={...notebook,cells:[{...notebook.cells[0],column:'unknown'},...notebook.cells.slice(1)]};
+ assert.match(N.markdown(n,[asset]),/Chart unavailable/);
+ assert.match(N.markdown(n,[asset]),/x\^2/);
+ assert.match(N.markdown(n,[]),/Chart unavailable: dataset missing/);
+});
