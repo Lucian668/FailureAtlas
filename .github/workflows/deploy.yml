@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    outputs:
+      studio_build: ${{ steps.fingerprint.outputs.value }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,12 +35,19 @@ jobs:
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm run runtime:build
       - run: python -m failureatlas build
+      - id: fingerprint
+        run: |
+          result=$(python scripts/version_studio_assets.py)
+          echo "$result"
+          echo "value=${result##* }" >> "$GITHUB_OUTPUT"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: website
   deploy:
     needs: build
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -47,3 +56,23 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+  verify-live:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/studio_live_smoke.py
+        env:
+          STUDIO_LIVE_URL: ${{ needs.deploy.outputs.page_url }}
+          STUDIO_EXPECTED_BUILD: ${{ needs.build.outputs.studio_build }}
+          SCREENSHOT_DIR: /tmp/failureatlas-live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-studio-screenshots
+          path: /tmp/failureatlas-live/
