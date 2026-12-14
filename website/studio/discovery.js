@@ -1,0 +1,19 @@
+/* Bounded differential input reduction. No user code is evaluated here. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.FADiscovery=api;})(globalThis,function(){'use strict';
+function parse(input){const t=input.trim().split(/\s+/);if(t.length<2||!t.every(v=>/^[+-]?\d+$/.test(v)))throw Error('Expected n followed by n integers');const a=t.map(Number),n=a.shift();if(!Number.isSafeInteger(n)||n<1||n>1000||n!==a.length||!a.every(x=>Number.isSafeInteger(x)&&Math.abs(x)<=1e6))throw Error('Expected 1–1000 bounded integers');return a;}
+const encode=a=>a.length+'\n'+a.join(' ')+'\n';
+const magnitude=a=>a.reduce((s,x)=>s+Math.abs(x),0);
+// The oracle must return wrong/pass/indeterminate. Only wrong is accepted.
+async function reduce(input,oracle,{budget=60,signal,onStep=()=>{}}={}){if(!Number.isInteger(budget)||budget<3||budget>120)throw Error('Invalid budget (3–120)');let a=parse(input),attempts=0,trace=[],history=[],stop='local-fixed-point',uncertain=false,finalVerified=false;const original=a.slice();
+ async function probe(b,phase){if(signal?.aborted){stop='cancelled';return null;}if(attempts>=budget){stop='budget';return null;}attempts++;const result=await oracle(encode(b));if(signal?.aborted){stop='cancelled';return null;}if(!result||!['wrong','pass','indeterminate'].includes(result.verdict))throw Error('Invalid oracle result');if(result.verdict==='indeterminate')uncertain=true;const row={attempt:attempts,phase,length:b.length,magnitude:magnitude(b),verdict:result.verdict,accepted:false};history.push(row);return {result,row};}
+ const base=await probe(a,'baseline');if(!base||base.result.verdict!=='wrong')return {schema:'fa-reduction-1',original:encode(original),input:encode(a),attempts,budget,stop:base?'not-reproduced':stop,trace,history,finalVerified:false,locallyMinimal:false,expected:null,actual:null};
+ let witness=base.result;trace.push({attempt:attempts,input:encode(a),length:a.length,magnitude:magnitude(a),expected:witness.expected,actual:witness.actual});onStep(trace.at(-1),attempts);
+ // Reserve one evaluation for a final independent replay. Repeat deletion and value passes until fixed point.
+ async function tryCandidate(b,phase){if(attempts>=budget-1){stop='budget';return null;}const p=await probe(b,phase);if(!p)return null;if(p.result.verdict==='wrong'){a=b;witness=p.result;p.row.accepted=true;trace.push({attempt:attempts,input:encode(a),length:a.length,magnitude:magnitude(a),expected:witness.expected,actual:witness.actual});onStep(trace.at(-1),attempts);return true;}onStep(null,attempts);return false;}
+ let changed=true;outer:while(changed){changed=false;let granularity=2;
+ while(a.length>1){let accepted=false;const size=Math.ceil(a.length/granularity);for(let i=0;i<a.length;i+=size){const b=a.slice(0,i).concat(a.slice(i+size));if(!b.length)continue;const r=await tryCandidate(b,'delete');if(r===null)break outer;if(r){changed=accepted=true;granularity=Math.max(2,granularity-1);break;}}if(!accepted){if(granularity>=a.length)break;granularity=Math.min(a.length,granularity*2);}}
+ for(let i=0;i<a.length;i++){const x=a[i];if(x===0)continue;const candidates=[...new Set([0,Math.sign(x),Math.trunc(x/2)])].filter(y=>Math.abs(y)<Math.abs(x));for(const y of candidates){const b=a.slice();b[i]=y;const r=await tryCandidate(b,'value');if(r===null)break outer;if(r){changed=true;break;}}}
+ }
+ const fin=await probe(a,'replay');if(fin){finalVerified=fin.result.verdict==='wrong';if(finalVerified)witness=fin.result;else stop='not-reproduced';}
+ return {schema:'fa-reduction-1',original:encode(original),input:encode(a),attempts,budget,stop,trace,history,finalVerified,locallyMinimal:stop==='local-fixed-point'&&finalVerified&&!uncertain,expected:finalVerified?witness.expected:null,actual:finalVerified?witness.actual:null};}
+return {parse,encode,magnitude,reduce};});

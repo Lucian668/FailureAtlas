@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-alpha.4 — project archives and differential failure reduction
+- Local multi-project archives, explicit immutable suite/report/witness snapshots, JSON attachments, backup/restore, and comparable-run regression matrix.
+- Bounded differential delta debugging for integer-list inputs, live trace chart, replay and witness reuse.
+- Imported records undergo structural and output-consistency checks, not proof of historical execution.
+
 ## 0.2.0-alpha.3 — unified Studio and code testing
 - Task-grouped application shell, command search, default entry migration and compatible standalone links.
 - Actual browser JS/TS execution, Python/Pyodide preview adapter, expected-output and reference differential testing, seeded stress cases, source/text/suite imports, failure reload and JSON/CSV evidence.

@@ -106,3 +106,10 @@
 - [ ] Python preview live integration verification and additional language adapters with hardened execution isolation.
 - [ ] Migrate legacy tools to shared native components and project artifact model; multi-project history, cloud-independent project bundle.
 - [ ] Property-based/metamorphic tests, failing-input minimization, performance regressions, model data ingestion and repair optimizer.
+
+## Stage 14 — project-centered failure discovery
+- [x] Local project archives, immutable evidence snapshots and backup/restore
+- [x] Bounded differential minimization and linked live trace
+- [x] Same-input, same-expectation regression comparison
+- [ ] Direct model/analysis artifact routing, shared visualization components, project-scoped drafts
+- [ ] Broader input schemas, metamorphic tests, independent replay of imported reduction evidence

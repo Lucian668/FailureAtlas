@@ -170,3 +170,6 @@ python scripts/build_directory.py --check
 ```
 
 See [Stage 11 report](docs/stage-11-report.md) for mathematical bounds, limitations and validation.
+
+### Project-based discovery
+Create a project in Studio, run differential tests, archive the report, select a wrong answer, and minimize the structured integer-list input. Restore the witness as a new test and compare archived complete runs with matching expectations. Projects are browser-local; export JSON backups. See [Stage 14 report](docs/stage-14-report.md).
