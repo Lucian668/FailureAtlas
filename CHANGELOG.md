@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-alpha.2 — Certificate Studio
+- Custom sparse quadratic models, three exact enclosure/split strategies, certified distance bounds and inspectable slices.
+- Model import, zoom, keyboard inspection, CSV/LaTeX and full replayable evidence export; new application-style UI pilot and primary homepage entry.
+- Independent Python reference, Fraction-based tests, full partition cross-language parity, three synthetic benchmarks.
+- Existing 17 curated experiments retained; no claim of general algorithm novelty or engineering certification.
+
 ## 0.2.0-alpha.1 — unified discovery and interactive research
 - Generate a complete bilingual experiment directory from the reviewed graph; search titles, mechanisms and descriptions; filter domain and evidence; direct workspace links and keyboard shortcut.
 - Replace JSON-first research with validated visual settings, presets, file import, point and table selection, logarithmic/category axes, series toggles, CSV export and replayable journal comparison.

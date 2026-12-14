@@ -6,6 +6,15 @@ An open atlas of executable counterexamples, algorithmic failure boundaries, and
 
 [中文说明](README_CN.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
+## Certificate Studio (Stage 12)
+
+**Use your own model**, not only a built-in example. Open [Certificate Studio](https://lucian668.github.io/FailureAtlas/labs/certify/) (or `website/labs/certify/` from the local site). Define a sparse quadratic margin over a normalized 2–6 dimensional cube. Compare three exact enclosure strategies, inspect a section and certified distance to failure, and export the whole partition, convergence CSV, LaTeX, and replayable evidence. No backend or arbitrary code execution. [Method and benchmark report](docs/stage-12-report.md).
+
+```sh
+python -m failureatlas.certify --proposal examples/quadratic_margin.json > certificate.json
+python -m failureatlas.certify --verify certificate.json
+```
+
 ## Quick start
 
 Python 3.10+; no third-party runtime dependencies. From the repository root:

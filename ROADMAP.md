@@ -91,3 +91,11 @@
 - [x] Explicit local plugin manifest, registry, validation and deterministic replay example.
 - [ ] Plugin catalog/graph integration, isolated untrusted execution, versioned external API.
 - [ ] Cross-browser visual review and real hosted verification.
+
+## Stage 12 — practical certificate tool (v0.2.0-alpha.2)
+- [x] Custom 2–6D quadratic margin editor, exact natural/centered enclosures and sensitivity-guided splits.
+- [x] Inspectable section, pointwise distance bounds, import/export and independent replay.
+- [x] Pilot new workbench layout; primary homepage entry.
+- [ ] Independent benchmark suite, harder rotated/correlated models, interval plugins and arbitrary-domain normalization.
+- [ ] Move remaining workspaces to a consistent application shell; improve project persistence and keyboard/accessibility coverage.
+- [ ] Graph-isomorphism pruning and constraints (deferred in favor of the user-requested practical tool).

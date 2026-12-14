@@ -4,6 +4,15 @@
 
 首版实现 8 个实验、187 个离散参数配置及 400 个二维欧拉稳定性网格点。全部由 Python 标准库计算生成，网站直接读取结果，无服务器计算依赖。初版仅覆盖数值分析、优化和统计三个领域。
 
+## Stage 12：失效认证工作台
+
+从[失效认证工作台](https://lucian668.github.io/FailureAtlas/labs/certify/)输入自己的二次判别模型（2–6维归一化空间）。使用普通区间、中心展开和敏感度分割三种策略，认证可靠与失效区域，检查工作点距非负判别区域的距离上下界，导出完整分区证据、CSV及 LaTeX。输入为受限整数系数，不执行任意代码。详见[算法及验收报告](docs/stage-12-report.md)。实际工程模型需要独立建模、归一化及验证，不能把合成模型结果直接作为安全审批。
+
+```sh
+python -m failureatlas.certify --proposal examples/quadratic_margin.json > certificate.json
+python -m failureatlas.certify --verify certificate.json
+```
+
 ## 本地运行
 
 ```sh
