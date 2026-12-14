@@ -16,5 +16,10 @@
   "disk": "g(u,v)=16\\left[\\left(u-\\frac12\\right)^2+\\left(v-\\frac12\\right)^2\\right]-1",
   "boundary-rule": "M_Q<0\\Rightarrow Q\\subset R,\\qquad m_Q>0\\Rightarrow Q\\subset F",
   "area": "R+F+U=1,\\qquad R\\le R^*\\le R+U",
-  "stability": "y'=-\\lambda y,\\qquad 0<\\lambda h<2"
+  "stability": "y'=-\\lambda y,\\qquad 0<\\lambda h<2",
+  "ml-distance": "X,Y\\overset{\\mathrm{iid}}{\\sim}\\mathrm{Bin}(d,1/2),\\quad A_d=P(X<Y+1)+\\frac12P(X=Y+1)",
+  "ml-cv": "\\frac{\\sigma_X}{\\mathbb E X}=\\frac{1}{\\sqrt d},\\qquad d>0",
+  "ml-shift": "h^*=\\arg\\max_{h\\in\\{h_s,h_c\\}}P_{\\rm train}(h(X)=Y)",
+  "ml-calibration": "q_T=\\sigma\\!\\left(\\frac{a}{T}\\log\\frac{p}{1-p}\\right),\\qquad T>0",
+  "ml-brier": "\\mathbb E[(q-Y)^2]=p(1-p)+(q-p)^2"
 }

@@ -43,6 +43,14 @@
 - Versioned plugin API, sandboxed experiment runner, provenance manifests.
 - Pilot property-based search, stochastic benchmarks, and experiment review workflow.
 
+## Stage 07 — machine learning robustness
+- [x] Exact synthetic population models for two-prototype 1-NN, shortcut selection and confidence calibration.
+- [x] Independent Python references, browser controls, bilingual plots and LaTeX.
+- [ ] Finite-sample benchmarks with frozen splits, calibration sets and seeds.
+
+## Stage 08 — general counterexample discovery
+- Property-based search, deterministic witness minimization, finite graph counterexamples.
+
 ## Long term
 - Reproducibility and scientific robustness benchmarks, AI-assisted proposal generation,
   opt-in domain plugins, documented research releases, and community governance.

@@ -22,7 +22,7 @@ const ZH = {
 "Experiment atlas":"实验图谱",
 "Browse eight reference experiments and their mathematical explanations.":"浏览八个参考实验，理解各自背后的数学原理。",
 "Live laboratories":"实时实验室",
-"Explore fractals, bifurcations and exact counterexample search.":"亲手探索分形、分岔和精确反例搜索。",
+"Explore dynamics, counterexamples and machine learning robustness.":"探索动力系统、反例与机器学习鲁棒性。",
 "Boundary explorer":"边界探索",
 "Map certified and unknown regions with adaptive subdivision.":"利用自适应细分描绘已认证区域与未知区域。",
 "Trace mathematical relationships and the evidence behind them.":"追溯跨领域数学机理及其证据。",

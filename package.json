@@ -1,6 +1,6 @@
 {
   "name": "failureatlas-build",
-  "version": "0.1.0-alpha.6",
+  "version": "0.1.0-alpha.7",
   "private": true,
   "scripts": {"math:build": "node scripts/render_math.cjs", "math:check": "node scripts/render_math.cjs --check"},
   "devDependencies": {"mathjax-full": "3.2.2"}

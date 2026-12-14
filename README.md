@@ -93,3 +93,16 @@ Create a public GitHub repository, push the source, and select **Settings → Pa
 ## License
 
 Apache-2.0. External datasets, if added later, need separate provenance and license records. No external datasets are bundled in this release.
+
+## Machine learning robustness (Stage 07)
+
+From Live Laboratories, open the ML research track (`/labs/ml/`). Three controlled synthetic population experiments cover two-prototype 1-NN distance concentration, population shortcut selection under shift, and confidence calibration. They are not benchmarks on trained real-data models. The browser runs deterministic calculations; the independent Python reference uses exact combinatorial counts for the distance model. All three expose bilingual explanations, LaTeX formulas and JSON export.
+
+```sh
+python -m failureatlas.ml dimension --d 32
+python -m failureatlas.ml shift --train .95 --test .1
+python -m failureatlas.ml calibration --scale 2 --temp 2
+node --test tests/test_ml.cjs
+```
+
+See [Stage 07 report](docs/stage-07-report.md). The original eight reference experiments and two dynamical-system experiments are retained.

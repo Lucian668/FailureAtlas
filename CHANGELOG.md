@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-alpha.7 — machine learning robustness
+- Three controlled synthetic population experiments: distance concentration, shortcut learning under shift, and confidence calibration.
+- Independent Python references, five new LaTeX formulas, live bilingual graphics and JSON export.
+- Cross-language verification, browser regression and CI/weekly coverage.
+
 ## 0.1.0-alpha.6 — unified workspaces and LaTeX
 - Replace fragmented navigation and dark panels with a common editorial design, four task-based entrances, responsive scientific workspaces and preserved deep links.
 - Compile 18 reviewed LaTeX formulas to native MathML using MathJax 3.2.2; no runtime network/font dependency.

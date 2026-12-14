@@ -59,3 +59,15 @@ python -m failureatlas.boundary2d --model euler --depth 8 --budget 1025
 首页改为四类探索入口：实验目录、实时实验、边界探索、知识图谱。统一纸面式科研视觉、导航、移动端布局与语言偏好，保留旧深链接。公式源文件为 `website/shared/formulas.json`，使用 MathJax 3.2.2 将 LaTeX 编译为原生 MathML 并随站点发布。浏览器运行时不依赖 CDN 或在线字体；实际字形由系统数学字体决定。开发者修改公式后执行 `npm install --ignore-scripts`、`npm run math:build` 和 `npm run math:check`。
 
 新增受信任的 Python 插件 SDK，支持双语清单、显式注册、参数和结果验证、复算一致性检查。运行 `python -m examples.plugin_demo` 查看示例。插件尚未自动接入网站与图谱，不具备不可信代码沙箱。详见 [插件协议](docs/plugin-sdk.md) 和 [Stage 06 验收记录](docs/stage-06-report.md)。
+
+## Stage 07：机器学习鲁棒性专题
+
+从“实时实验”进入机器学习专题（`/labs/ml/`），包含距离集中与两原型 1-NN、分布偏移与捷径选择、置信度校准三个可控总体实验。无需 GPU，浏览器实时计算，Python 独立参考实现可以复算。三个实验均配有双语解释、LaTeX 公式与 JSON 导出。这里研究的是合成总体数学模型，不是实际数据集上的神经网络训练结果。
+
+```sh
+python -m failureatlas.ml dimension --d 32
+python -m failureatlas.ml shift --train .95 --test .1
+python -m failureatlas.ml calibration --scale 2 --temp 2
+```
+
+详细推导、数值及限制见 [Stage 07 报告](docs/stage-07-report.md)。
