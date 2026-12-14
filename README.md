@@ -118,3 +118,14 @@ node --test tests/test_counterexamples.cjs
 ```
 
 See [counterexample protocol](docs/counterexample-protocol.md) and [Stage 08 report](docs/stage-08-report.md). This is a finite, curated discovery engine, not a parser or theorem prover for arbitrary claims.
+
+## Reliability comparison (Stage 09)
+
+Open the Method reliability benchmark from Live Laboratories (`/labs/compare/`). Compare explicit Euler, explicit midpoint, classical RK4 and implicit Euler on the same scalar decay problem, fixed time horizon and 4,096 discrete scenarios. Reliability requires strict asymptotic stability and an endpoint absolute error below or equal to the chosen tolerance. Cost is a transparent RHS/implicit-solve model, not measured time. The interactive map and Pareto summary are reproducible without external services.
+
+```sh
+python -m failureatlas.compare --a euler --b rk4 --tolerance .01 --solve-cost 4
+node --test tests/test_compare.cjs
+```
+
+See [Stage 09 report](docs/stage-09-report.md). This is a controlled scalar benchmark, not a ranking of general ODE solvers.

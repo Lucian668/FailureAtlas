@@ -56,7 +56,14 @@
 - [ ] External predicate registration, property-based sampling, SMT integration and symmetry reduction.
 
 ## Stage 09 — reliability comparison
-- Compare methods on shared, documented experimental conditions; include resource budgets and evidence scope.
+- [x] Shared fixed-horizon scalar decay task, exact stability signs and sampled endpoint accuracy.
+- [x] Pairwise reliability map, explicit cost model, nondominated methods and full JSON export.
+- [x] Bilingual comparison workbench, LaTeX formulas and full-grid Python/JS parity.
+- [ ] General ODE systems, adaptive step solvers, measured cost and out-of-sample selector evaluation.
+
+## Stage 10 — AI-assisted scientific discovery
+- Reviewable proposal schema, deterministic candidate generation, verification gates and human approval before publication.
+- No automatic execution of untrusted generated code or unsupported scientific claims.
 
 ## Long term
 - Reproducibility and scientific robustness benchmarks, AI-assisted proposal generation,

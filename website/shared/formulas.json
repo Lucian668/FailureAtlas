@@ -25,5 +25,9 @@
   "ce-degree": "\\delta(G)\\geq 2\\;\\Longrightarrow\\;c(G)=1",
   "ce-hamilton": "n\\geq 3,\\ c(G)=1,\\ \\forall v\\in V:\\deg(v)\\equiv0\\pmod{2}\\;\\Longrightarrow\\;H(G)=1",
   "ce-product": "AB=0\\;\\Longrightarrow\\;BA=0",
-  "ce-logic": "P(x)\\Longrightarrow Q(x),\\qquad P(x)\\land\\neg Q(x)"
+  "ce-logic": "P(x)\\Longrightarrow Q(x),\\qquad P(x)\\land\\neg Q(x)",
+  "compare-task": "y'=-\\lambda y,\\quad y(0)=1,\\quad T=4,\\quad h=4/N,\\quad y(T)=e^{-4\\lambda}",
+  "compare-factors": "\\begin{aligned}q_E&=1+z, & q_M&=1+z+z^2/2,\\\\q_{RK4}&=1+z+z^2/2+z^3/6+z^4/24,&q_I&=1/(1-z)\\end{aligned}\\quad(z=-\\lambda h)",
+  "compare-reliable": "R_m(i,N)=\\mathbf 1\\{|q_m|<1,\\ |q_m^N-e^{-i/2}|\\le\\varepsilon\\},\\qquad \\lambda=i/8",
+  "compare-cost": "C_m=N(s_m+w\\,t_m),\\qquad (s_m,t_m)\\in\\{(1,0),(2,0),(4,0),(0,1)\\}"
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-alpha.9 — method reliability comparison
+- Fixed-horizon scalar decay benchmark with four numerical methods, exact stability signs and 4096 discrete cases.
+- Pairwise reliability map, case inspection, assumed cost/Pareto comparison and JSON export.
+- Bilingual responsive UI, four additional LaTeX formulas and independent Python/JS tests.
+
 ## 0.1.0-alpha.8 — finite counterexample discovery
 - Exact graph and matrix predicates, ordered minimum and dense-first local shrinking, explicit finite exhaustion and budget states.
 - Bilingual laboratory with graph / matrix visualization, four LaTeX formulas, JSON evidence and CLI replay.

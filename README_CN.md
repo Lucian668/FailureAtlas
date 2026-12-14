@@ -82,3 +82,11 @@ python -m failureatlas.counterexamples --verify witness.json
 ```
 
 [反例协议](docs/counterexample-protocol.md) · [Stage 08 验收报告](docs/stage-08-report.md)。当前限于三个内置命题及小规模对象，不接受任意数学命题。
+
+## Stage 09：多算法可靠性比较
+
+从实时实验室进入“多算法可靠性比较”（`/labs/compare/`）。显式 Euler、显式中点法、经典 RK4 和隐式 Euler 使用同一个标量衰减方程、终止时刻和 4096 个离散场景；可靠性要求严格渐近稳定且终点绝对误差不超过容限。支持共同/互补可靠相图、单场景检查、成本与覆盖率的 Pareto 比较、JSON 导出。隐式求解成本权重由用户指定，非实测耗时。详见 [Stage 09 报告](docs/stage-09-report.md)。
+
+```sh
+python -m failureatlas.compare --a euler --b rk4 --tolerance .01 --solve-cost 4
+```
