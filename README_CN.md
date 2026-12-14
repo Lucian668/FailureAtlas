@@ -1,0 +1,41 @@
+# FailureAtlas · 失效图谱
+
+探索定理、算法与模型的适用边界。通过可以运行、复算和交互探索的实验，理解一个方法为什么有效，以及何时会失效。
+
+首版实现 8 个实验、187 个离散参数配置及 400 个二维欧拉稳定性网格点。全部由 Python 标准库计算生成，网站直接读取结果，无服务器计算依赖。初版仅覆盖数值分析、优化和统计三个领域。
+
+## 本地运行
+
+```sh
+python -m failureatlas list
+python -m failureatlas run FA-NUM-0001 --value 1.2
+python -m unittest discover -s tests -v
+python -m failureatlas build
+python -m failureatlas verify
+python -m http.server --directory website 8000
+```
+
+浏览器打开 http://localhost:8000。网页的滑块选择预先计算的离散配置；不支持任意参数实时运行。顶部语言选择器支持英文和简体中文即时切换，保留实验、参数和筛选状态；浏览器允许本地存储时会记住语言。导出的 JSON 保留稳定字段与英文源说明。
+
+各实验的失效判据独立定义。Runge 实验采用有限网格误差，不能据此断言严格的一致误差上界。中心差分误差随机器浮点环境变化；精确复算检查针对同环境生成的结果。详细规范见 [实验协议](docs/experiment-protocol.md)。
+
+## 搜索引擎
+
+```sh
+python -m failureatlas boundary --lambda 2 --lo .1 --hi 1.8 --grid 13
+python -m failureatlas counterexample --coins 1 3 4 --max-amount 100
+```
+
+边界搜索先采样，再在预算内细化已发现的异号区间；连续性是区间内存在零点的前提，切触点及隐藏的多次交叉可能遗漏。最小找零反例使用精确动态规划和按金额递增枚举。未找到反例时只报告已检查范围。
+
+[阶段报告](docs/stage-02-report.md)
+
+## 长期建设
+
+参见 [ROADMAP](ROADMAP.md) 和 [贡献指南](CONTRIBUTING.md)。项目接受有数学解释、可复算证据和独立验证的反例或失效实验。
+
+## Stage 03：实时探索实验室
+
+在网站导航中选择“探索实验室”，或访问 `http://localhost:8000/labs/`。新增 Newton 法复平面吸引域、Logistic 分岔与有限时间 Lyapunov 指数，以及支持自定义面额的最小反例工作台。三个实验在浏览器本地实时计算，沿用全站中英文偏好。前两个是新增科学实验，找零工作台是已有 FA-OPT-0002 的扩展；不重复统计实验数量。原 Python 实验协议保持不变。
+
+运行 `node --test tests/test_labs.cjs` 检查计算内核。详见 [Stage 03 验收记录](docs/stage-03-report.md)。

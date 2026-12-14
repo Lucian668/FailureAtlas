@@ -1,0 +1,36 @@
+# Roadmap
+
+## Stage 01 / alpha.1 — foundation
+- [x] Python registry, CLI, static data exporter and local verification
+- [x] Eight deterministic experiments and Euler 2D grid
+- [x] Interactive catalog, parameter exploration, plots, JSON export
+- [x] CI, weekly checks, deployment workflow, contribution templates
+- [ ] Publish remote GitHub repository and enable Pages
+- [x] Offline Chromium DOM integration check (local fixture; desktop/mobile)
+- [ ] Real HTTP and hosted deployment verification
+
+## Stage 02 — evidence and search
+- Split runners by domain; define per-experiment revisions and evidence records.
+- Implement cross-platform numerical tolerance comparison and formal schema checks in CI.
+- [x] Add adaptive 1D boundary search with analytic ground truth and finite evaluation budget.
+- [x] Minimum coin counterexample search.
+- [ ] Extend counterexample search to finite graphs.
+- [x] Bilingual interface, keyboard and responsive layout smoke checks.
+- [ ] Full accessibility audit and cross-browser coverage.
+- Target 20 experiments after independent verification, not a quota-driven merge.
+
+## Stage 03 — live discovery labs
+- [x] Newton attraction basins with finite iteration limit and explicit unresolved classification.
+- [x] Logistic bifurcation and finite-time Lyapunov estimates.
+- [x] Exact interactive coin counterexample workbench.
+- [x] Bilingual live controls, Node tests and offline Chromium integration.
+- [ ] Two-dimensional adaptive boundary search and Python/JavaScript parity tests.
+
+## Stage 04 — plugin SDK and community
+- Versioned plugin API, sandboxed experiment runner, provenance manifests.
+- Graph of shared failure mechanisms; cross-experiment indexing and comparisons.
+- Pilot property-based search, stochastic benchmarks, and experiment review workflow.
+
+## Long term
+- Reproducibility and scientific robustness benchmarks, AI-assisted proposal generation,
+  opt-in domain plugins, documented research releases, and community governance.

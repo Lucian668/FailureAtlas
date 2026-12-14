@@ -1,0 +1,22 @@
+name: Weekly experiment verification
+on:
+  schedule:
+    - cron: '13 2 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/test_labs.cjs
+      - run: python -m failureatlas build --output /tmp/atlas.json
+      - run: python -m failureatlas verify --output /tmp/atlas.json

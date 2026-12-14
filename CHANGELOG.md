@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0-alpha.3 — live discovery labs
+- Add Newton attraction basins and Logistic bifurcation / finite-time Lyapunov labs with browser-side computation.
+- Extend greedy-coin counterexamples to custom denominations and exact bounded search.
+- Shared English / Chinese preference, responsive layout and six Node mathematical tests.
+- Preserve all eight Python experiments and earlier evidence protocol. Offline browser checks pass; hosted deployment is a separate verification step.
+
+## 0.1.0-alpha.2 — bilingual UI and search (local)
+- English / Simplified Chinese interface, locale-aware chart labels and explanations, preserved selection and local-storage preference.
+- Budgeted adaptive one-dimensional sign-change boundary search and exact minimum coin counterexample search.
+- Seven additional mathematical tests; bilingual browser integration checks.
+- Existing eight experiments retained without changing the evidence schema. Remote write rejected with GitHub 403; not deployed.
+
+## 0.1.0-alpha.1 — foundation (unpublished)
+- Eight deterministic reference experiments and 400-point Euler phase map.
+- CLI, canonical JSON generator, static interactive site and result export.
+- Evidence protocol, mathematical tests, schemas, CI and Pages workflow.
+- Offline Chromium integration checks passed with local JSON fixture; HTTP navigation and hosted deployment remain unverified. No remote repository published.

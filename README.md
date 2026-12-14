@@ -1,5 +1,70 @@
 # FailureAtlas
 
-An open atlas of mathematical and algorithmic failure boundaries. / 开放式数学与算法失效图谱。
+**Where knowledge meets its limits.**
 
-Repository initialization. Full source follows in a separate commit.
+An open atlas of executable counterexamples, algorithmic failure boundaries, and mathematical explanations. Change a parameter, inspect the result, reproduce it locally. The alpha ships eight Python reference experiments across numerical analysis, statistics, and optimization, with a 400-point Euler stability phase map, plus two live dynamical-system experiments and an interactive counterexample workbench.
+
+[中文说明](README_CN.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
+
+## Quick start
+
+Python 3.10+; no third-party runtime dependencies. From the repository root:
+
+```sh
+python -m failureatlas list
+python -m failureatlas run FA-NUM-0001 --value 1.2
+python -m unittest discover -s tests -v
+python -m failureatlas build
+python -m failureatlas verify
+python -m http.server --directory website 8000
+```
+
+Open http://localhost:8000. The website reads a generated JSON artifact and requires no external service. Slider values are discrete precomputed configurations, not on-demand arbitrary parameter execution. You can optionally install the CLI with `python -m pip install -e .`.
+
+The header language selector switches between English and Simplified Chinese without resetting the experiment, filter or parameter. Preferences are saved in browser local storage when available. JSON exports retain canonical language-independent keys and English source explanations.
+
+## Live discovery labs (Stage 03)
+
+Open `http://localhost:8000/labs/` or use the Discovery labs navigation link. The browser runs dependency-free JavaScript kernels for Newton basins of z³−1, Logistic bifurcation and finite-time Lyapunov estimates, and minimal coin counterexample search with custom denominations. The labs are separate from the Python registry and share the main site’s English / Chinese preference. Numerical basin colors and finite-time exponents are sampled evidence, not mathematical proofs.
+
+Run `node --test tests/test_labs.cjs` (Node 18+) for six numerical and exact-search tests. Optional `python scripts/labs_browser_smoke.py` checks the actual page offline using Chromium. See [Stage 03 report](docs/stage-03-report.md).
+
+## Search tools
+
+```sh
+python -m failureatlas boundary --lambda 2 --lo .1 --hi 1.8 --grid 13
+python -m failureatlas counterexample --coins 1 3 4 --max-amount 100
+```
+
+The boundary search refines sampled sign changes within an evaluation budget; it can miss tangencies or hidden crossings. Root existence assumes continuity. The counterexample search proves minimality by exact dynamic programming and ordered enumeration; a bounded search without a witness does not establish global optimality. See [Stage 02 report](docs/stage-02-report.md).
+
+## Experiments
+
+| ID | Experiment | Criterion |
+|---|---|---|
+| FA-NUM-0001 | Explicit Euler | Exact amplification factor |
+| FA-NUM-0002 | Finite differences | Absolute error tolerance 1e-5 |
+| FA-NUM-0003 | Runge phenomenon | Sampled grid error tolerance 0.2 |
+| FA-NUM-0004 | Jacobi | Spectral radius, with singular boundary noted |
+| FA-OPT-0001 | Gradient descent | Exact quadratic contraction factor |
+| FA-OPT-0002 | Greedy coins | Exact dynamic-programming optimum |
+| FA-STAT-0001 | Multiple testing | Family-wise error under independent true nulls |
+| FA-STAT-0002 | Simpson reversal | Sign of aggregate advantage |
+
+Statuses are experiment-specific; they are not universal reliability scores. Numerical error thresholds are pedagogical choices. No theorem is inferred from a finite parameter grid. See [evidence protocol](docs/experiment-protocol.md).
+
+## Architecture
+
+`failureatlas/` is the reference implementation and CLI; `schemas/` describes the versioned result and experiment data; `tests/` contains mathematical and structural checks; `website/` is a static interactive UI; `.github/workflows/` contains CI, scheduled verification, and Pages deployment. The Python build is the source of the original catalog plots; the live discovery labs have their own deterministic JavaScript kernels.
+
+## Developer checks
+
+Optional: `python -m pip install jsonschema playwright`, `python scripts/check_schema.py`, `python -m playwright install chromium`, `python scripts/browser_smoke.py`. The browser smoke test inlines the actual local HTML/CSS/JS and uses the generated JSON as a fetch fixture; it checks UI interactions, not HTTP deployment.
+
+## Deploy
+
+Create a public GitHub repository, push the source, and select **Settings → Pages → Build and deployment → Source → GitHub Actions**. The deployment workflow rebuilds the atlas before uploading. Scheduled workflows verify the experiments but do not generate artificial commits. The alpha does not include an automatic experiment-generation agent.
+
+## License
+
+Apache-2.0. External datasets, if added later, need separate provenance and license records. No external datasets are bundled in this release.
