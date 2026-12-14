@@ -4,6 +4,14 @@
 
 首版实现 8 个实验、187 个离散参数配置及 400 个二维欧拉稳定性网格点。全部由 Python 标准库计算生成，网站直接读取结果，无服务器计算依赖。初版仅覆盖数值分析、优化和统计三个领域。
 
+## Stage 15：模型失效数据诊断
+
+[进入 Data Studio](https://lucian668.github.io/FailureAtlas/studio/#data)。上传含真实值、预测值和解释变量的 CSV/TSV，设置发现集与验证集，在发现集上搜索高误差子群，将冻结规则应用于验证集，并查看联动散点、子群与补集误差、最差样本及导出证据。结果可保存至科研项目并恢复。时序或分组数据建议使用显式 `discovery` / `validation` 分区列。内置示例为合成数据，正超额误差仅是描述性结果，不代表统计显著性或因果。详见 [Stage 15 验收报告](docs/stage-15-report.md)。
+
+```sh
+python -m failureatlas.data_audit --verify examples/data/synthetic-audit.json
+```
+
 ## Stage 13：统一科研工作空间与代码测试
 
 [进入统一工作台](https://lucian668.github.io/FailureAtlas/studio/)。普通首页访问自动进入 Studio；旧实验深链接及 `?legacy=1` 保留。新增 JavaScript、TypeScript 实时测试与 Python 预览：输入或上传源码、文本输入/期望输出、JSON 用例集；执行手工判定或参考实现差分测试，生成固定种子的压力用例，查看联动图表和失败见证，载入失败输入并复测，导出 CSV/JSON。`Ctrl+K` 快速查找工具。

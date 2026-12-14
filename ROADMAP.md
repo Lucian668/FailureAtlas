@@ -113,3 +113,9 @@
 - [x] Same-input, same-expectation regression comparison
 - [ ] Direct model/analysis artifact routing, shared visualization components, project-scoped drafts
 - [ ] Broader input schemas, metamorphic tests, independent replay of imported reduction evidence
+
+## Stage 15 — model diagnostics / Data Studio
+- [x] Native CSV/TSV ingestion, explicit or seeded row partitions, missing-outcome accounting, bounded subgroup search and frozen validation.
+- [x] Linked data charts, row inspection, CSV evidence, project archival/restore and independent frozen-statistics replay.
+- [ ] Real benchmark datasets, grouped and temporal automatic partitioning, multiple-testing control and richer model diagnostics.
+- [ ] Unify project model assets, targeted repair and untouched final holdout comparisons.

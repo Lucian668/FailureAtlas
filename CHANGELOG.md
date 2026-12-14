@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-alpha.5 — prediction-error Data Studio
+- Native CSV/TSV diagnosis, column mapping, missing outcome counts, discovery/validation partitions, bounded one- and two-condition failure subgroup search.
+- Linked scatter, subgroup/complement MAE, ranked frozen rules, worst-row inspection, safe CSV exports and project evidence restore.
+- Independent Python replay of frozen subgroup statistics; browser replay verifies full deterministic search. Synthetic benchmark and validation-outcome perturbation tests; no claim of causal or statistical significance.
+
 ## 0.2.0-alpha.4 — project archives and differential failure reduction
 - Local multi-project archives, explicit immutable suite/report/witness snapshots, JSON attachments, backup/restore, and comparable-run regression matrix.
 - Bounded differential delta debugging for integer-list inputs, live trace chart, replay and witness reuse.
