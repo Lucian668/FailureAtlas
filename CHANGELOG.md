@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-alpha.10 — bounded research studio
+- Add three controlled research templates, schema validation, budget/coverage invariants and Python replay of browser evidence.
+- Bilingual workbench, local proposal journal, existing LaTeX formula reuse and a manual research issue template.
+- No new independent experiments; no LLM connection, arbitrary execution or automatic merge.
+- Stage 09 remote CI and Pages passed.
+
 ## 0.1.0-alpha.9 — method reliability comparison
 - Fixed-horizon scalar decay benchmark with four numerical methods, exact stability signs and 4096 discrete cases.
 - Pairwise reliability map, case inspection, assumed cost/Pareto comparison and JSON export.

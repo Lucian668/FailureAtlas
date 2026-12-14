@@ -3,5 +3,5 @@ message: "If you use this software, please cite the released version."
 title: FailureAtlas
 authors:
   - name: FailureAtlas contributors
-version: 0.1.0-alpha.9
+version: 0.1.0-alpha.10
 license: Apache-2.0

@@ -90,3 +90,7 @@ python -m failureatlas.counterexamples --verify witness.json
 ```sh
 python -m failureatlas.compare --a euler --b rk4 --tolerance .01 --solve-cost 4
 ```
+
+## Stage 10：科研探索工作台
+
+从实时实验入口进入 `http://localhost:8000/labs/research/`。三个内置研究模板支持受限 JSON 提案、预算/容限扫描、预先规定的一致性检查、负结果保留、本地提案日志与独立 Python 复算。可由外部 AI 生成符合协议的提案，但没有接入 LLM API，不执行生成代码，也不会自动发表结论或提交仓库。详见 [科研提案协议](docs/research-protocol.md) 和 [Stage 10 验收报告](docs/stage-10-report.md)。

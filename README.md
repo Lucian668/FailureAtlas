@@ -129,3 +129,15 @@ node --test tests/test_compare.cjs
 ```
 
 See [Stage 09 report](docs/stage-09-report.md). This is a controlled scalar benchmark, not a ranking of general ODE solvers.
+
+## Research studio (Stage 10)
+
+Open `http://localhost:8000/labs/research/` from Discovery labs. The bilingual workbench accepts bounded JSON proposals, executes controlled sweeps over three existing engines, checks pre-specified invariants, preserves negative results, and exports independently replayable evidence. It is a template-based foundation for external AI proposals, not a connected LLM or an autonomous research agent. No generated code or automatic publication.
+
+```sh
+python -m failureatlas.research --template boundary-budget --proposal-only > proposal.json
+python -m failureatlas.research --proposal proposal.json > research-report.json
+python -m failureatlas.research --verify research-report.json
+```
+
+See [research protocol](docs/research-protocol.md), [proposal schema](schemas/research-proposal.schema.json) and [Stage 10 report](docs/stage-10-report.md).

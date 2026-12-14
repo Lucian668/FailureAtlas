@@ -1,0 +1,8 @@
+const test=require('node:test'),assert=require('node:assert/strict'),{execFileSync}=require('node:child_process');
+const R=require('../website/labs/research/model.js');
+const templates=['boundary-budget','counterexample-budget','comparison-tolerance'];
+const python=p=>JSON.parse(execFileSync('python',['-c','import json,sys;from failureatlas.research import run;print(json.dumps(run(json.load(sys.stdin))))'],{input:JSON.stringify(p),encoding:'utf8'}));
+test('all three defaults match independent Python reports',()=>{for(const t of templates){const p=R.proposal(t);assert.deepEqual(R.run(p),python(p));assert.equal(R.run(p).status,'awaiting-human-review')}});
+test('alternative proposals and negative results match Python',()=>{const a=R.proposal(templates[0]);a.settings.model='disk';a.values=[1,5,65];const b=R.proposal(templates[1]);b.settings={claim:'zero-product',max_n:2,mode:'shrink'};b.values=[10,20,100];const c=R.proposal(templates[2]);c.settings={a:'implicit',b:'midpoint',solve_cost:16};c.values=[1,1000000];for(const p of [a,b,c])assert.deepEqual(R.run(p),python(p));});
+test('reject invalid proposals and arbitrary code',()=>{for(const f of [p=>p.code='alert(1)',p=>p.template='__proto__',p=>p.values=[1,1],p=>p.values=[true,2],p=>p.values=[1,4098],p=>p.settings.depth=11,p=>p.settings.path='evil.py',p=>p.values=[1,2,3,4,5,6]]){const p=R.proposal(templates[0]);f(p);assert.throws(()=>R.run(p))}});
+test('preserve input and no publication state',()=>{const p=R.proposal(templates[0]),s=JSON.stringify(p),r=R.run(p);assert.equal(JSON.stringify(p),s);assert.equal(r.status,'awaiting-human-review');assert.notEqual(r.proposal,p);assert.equal(r.runs.at(-1).areas.unknown,466)});

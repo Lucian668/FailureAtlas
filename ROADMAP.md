@@ -63,8 +63,16 @@
 - [ ] General ODE systems, adaptive step solvers, measured cost and out-of-sample selector evaluation.
 
 ## Stage 10 — AI-assisted scientific discovery
-- Reviewable proposal schema, deterministic candidate generation, verification gates and human approval before publication.
-- No automatic execution of untrusted generated code or unsupported scientific claims.
+- [x] Reviewable JSON proposal schema, three bounded templates, deterministic sweeps and replayable evidence.
+- [x] Bilingual research studio, local proposal journal, explicit human review gate and contributor issue template.
+- [x] No execution of untrusted generated code, no automatic publication.
+- [ ] Model API integration, external proposal generation evaluation and actual reviewer/PR orchestration.
+
+## v0.2 — research platform cycle
+- Freeze protocol versions and expand the trusted plugin catalog.
+- Generalize boundary certification, add graph symmetry reduction and real-data ML benchmarks with frozen splits.
+- Measure research proposal validity, useful discovery and replay reliability against fixed baseline suites.
+- Separate automated proposal generation from execution and human review; retain negative results.
 
 ## Long term
 - Reproducibility and scientific robustness benchmarks, AI-assisted proposal generation,

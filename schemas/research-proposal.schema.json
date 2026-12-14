@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FailureAtlas bounded research proposal v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "template",
+    "settings",
+    "values"
+  ],
+  "properties": {
+    "schema": {
+      "const": "fa-research-proposal-1"
+    },
+    "template": {
+      "type": "string"
+    },
+    "settings": {
+      "type": "object"
+    },
+    "values": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "template": {
+          "const": "boundary-budget"
+        },
+        "settings": {
+          "type": "object",
+          "required": [
+            "model",
+            "depth"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "model": {
+              "enum": [
+                "euler",
+                "disk"
+              ]
+            },
+            "depth": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10
+            }
+          }
+        },
+        "values": {
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4097
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "template": {
+          "const": "counterexample-budget"
+        },
+        "settings": {
+          "type": "object",
+          "required": [
+            "claim",
+            "max_n",
+            "mode"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "claim": {
+              "enum": [
+                "degree-connected",
+                "even-hamiltonian",
+                "zero-product"
+              ]
+            },
+            "max_n": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6
+            },
+            "mode": {
+              "enum": [
+                "minimum",
+                "shrink"
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "claim": {
+                    "const": "zero-product"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "max_n": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "values": {
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          }
+        }
+      }
+    },
+    {
+      "properties": {
+        "template": {
+          "const": "comparison-tolerance"
+        },
+        "settings": {
+          "type": "object",
+          "required": [
+            "a",
+            "b",
+            "solve_cost"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "a": {
+              "enum": [
+                "euler",
+                "midpoint",
+                "rk4",
+                "implicit"
+              ]
+            },
+            "b": {
+              "enum": [
+                "euler",
+                "midpoint",
+                "rk4",
+                "implicit"
+              ]
+            },
+            "solve_cost": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          },
+          "allOf": [
+            {
+              "not": {
+                "properties": {
+                  "a": {
+                    "const": "euler"
+                  },
+                  "b": {
+                    "const": "euler"
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "properties": {
+                  "a": {
+                    "const": "midpoint"
+                  },
+                  "b": {
+                    "const": "midpoint"
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "properties": {
+                  "a": {
+                    "const": "rk4"
+                  },
+                  "b": {
+                    "const": "rk4"
+                  }
+                }
+              }
+            },
+            {
+              "not": {
+                "properties": {
+                  "a": {
+                    "const": "implicit"
+                  },
+                  "b": {
+                    "const": "implicit"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "values": {
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        }
+      }
+    }
+  ]
+}
