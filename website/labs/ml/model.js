@@ -24,7 +24,7 @@ const FailureML = (() => {
     if (![scale,temp].every(x=>Number.isFinite(x)&&x>=.25&&x<=4)) throw RangeError('scale and temperature must be in [.25,4]');
     const groups=[.60,.75,.90].map((p,i)=>({truth:p,weight:[.25,.5,.25][i],confidence:1/(1+Math.exp(-scale/temp*Math.log(p/(1-p))))}));
     let accuracy=0,brier=0,nll=0,gap=0;
-    for(const {truth:p,weight:w,confidence:q} of groups){accuracy+=w*p;brier+=w*(p*(1-q)**2+(1-p)*q*q);nll-=w*(p*Math.log(q)+(1-p)*Math.log1p(-q));gap+=w*Math.abs(p-q);}
+    for(const {truth:p,weight:w,confidence:q} of groups){accuracy+=w*p;brier+=w*(p*(1-q)**2+(1-p)*q*q);const z=scale/temp*Math.log(p/(1-p));nll+=w*((1-p)*z+Math.log1p(Math.exp(-z)));gap+=w*Math.abs(p-q);}
     return {scale,temp,groups,accuracy,brier,nll,gap};
   }
   return {dimension,shift,calibration};

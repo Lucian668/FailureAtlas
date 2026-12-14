@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "revision": "2026-12-14-stage05",
-  "source_revision": "216434a989fccb9784883de3ee6f7cc739b6b0bf",
+  "revision": "2026-12-14-stage07",
+  "source_revision": "c67d219dbc26f8861c235fbe97d04c7aad97d4a9",
   "nodes": [
     {
       "id": "M-ITER",
@@ -294,6 +294,90 @@
       "evidence": "sampled",
       "href": "../labs/#FA-DYN-0002",
       "source": "website/labs/model.js"
+    },
+    {
+      "id": "M-DIST",
+      "kind": "mechanism",
+      "title": {
+        "en": "Distance concentration",
+        "zh": "距离集中"
+      },
+      "description": {
+        "en": "The relative dispersion of high-dimensional Hamming distance shrinks, while absolute noise variation can overwhelm a fixed signal.",
+        "zh": "高维 Hamming 距离的相对离散程度下降，而绝对噪声波动可能掩盖固定有效信号。"
+      }
+    },
+    {
+      "id": "FA-ML-0001",
+      "kind": "experiment",
+      "title": {
+        "en": "Distance concentration and 1-NN",
+        "zh": "距离集中与近邻分类"
+      },
+      "description": {
+        "en": "One signal bit competes with independent irrelevant binary coordinates.",
+        "zh": "一个有效二进制特征与独立无关噪声特征竞争。"
+      },
+      "domain": "machine-learning",
+      "evidence": "exact",
+      "href": "../labs/ml/#FA-ML-0001",
+      "source": "failureatlas/ml.py"
+    },
+    {
+      "id": "M-SHIFT",
+      "kind": "mechanism",
+      "title": {
+        "en": "Environment-dependent prediction",
+        "zh": "环境依赖与分布偏移"
+      },
+      "description": {
+        "en": "A feature predictive in one environment may lose its association with the label in another.",
+        "zh": "某环境中具有预测力的特征，在另一个环境中可能失去与标签的关联。"
+      }
+    },
+    {
+      "id": "FA-ML-0002",
+      "kind": "experiment",
+      "title": {
+        "en": "Shortcut learning under shift",
+        "zh": "分布偏移与捷径学习"
+      },
+      "description": {
+        "en": "Population risk chooses between a stable signal and an environment-dependent shortcut.",
+        "zh": "总体风险在稳定信号与环境相关捷径之间选择。"
+      },
+      "domain": "machine-learning",
+      "evidence": "exact",
+      "href": "../labs/ml/#FA-ML-0002",
+      "source": "failureatlas/ml.py"
+    },
+    {
+      "id": "M-CAL",
+      "kind": "mechanism",
+      "title": {
+        "en": "Probability miscalibration",
+        "zh": "概率失配"
+      },
+      "description": {
+        "en": "Class decisions and probabilistic quality can differ; proper scoring rules penalize probability distortion.",
+        "zh": "类别决策与概率质量可以分离，严格适当评分规则会惩罚概率失配。"
+      }
+    },
+    {
+      "id": "FA-ML-0003",
+      "kind": "experiment",
+      "title": {
+        "en": "Confidence calibration",
+        "zh": "置信度校准"
+      },
+      "description": {
+        "en": "Positive temperature scaling changes predicted probabilities but not the predicted class.",
+        "zh": "正温度缩放改变预测概率，但不改变预测类别。"
+      },
+      "domain": "machine-learning",
+      "evidence": "exact",
+      "href": "../labs/ml/#FA-ML-0003",
+      "source": "failureatlas/ml.py"
     }
   ],
   "edges": [
@@ -506,6 +590,66 @@
         "zh": "固定初值的有限时间指数为正不是混沌的严格证明。"
       },
       "evidence_source": "website/labs/model.js"
+    },
+    {
+      "source": "FA-ML-0001",
+      "target": "M-DIST",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Noise distance has binomial variance d/4; the opposite-class prototype has one additional mismatch.",
+        "zh": "噪声距离服从二项分布，方差为 d/4；异类原型仅额外增加一个不匹配位。"
+      },
+      "evidence_source": "failureatlas/ml.py"
+    },
+    {
+      "source": "FA-ML-0001",
+      "target": "E-ASSUME",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "The result assumes one same-class and one opposite-class prototype, independent fair bits and randomized ties.",
+        "zh": "结论依赖每类一个原型、独立均匀噪声位和随机打破平局。"
+      },
+      "evidence_source": "failureatlas/ml.py"
+    },
+    {
+      "source": "FA-ML-0002",
+      "target": "M-SHIFT",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "When training shortcut reliability exceeds 75%, the selected rule has test accuracy equal to the changed shortcut reliability.",
+        "zh": "训练捷径可靠性超过 75% 时，所选规则的测试准确率等于变化后的捷径可靠性。"
+      },
+      "evidence_source": "failureatlas/ml.py"
+    },
+    {
+      "source": "FA-ML-0002",
+      "target": "E-ASSUME",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "Only two fixed positively oriented stumps are compared; finite-sample training and feature combinations are outside scope.",
+        "zh": "仅比较两个固定正向分类规则，不涵盖有限样本训练或特征组合。"
+      },
+      "evidence_source": "failureatlas/ml.py"
+    },
+    {
+      "source": "FA-ML-0003",
+      "target": "M-CAL",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "The Brier decomposition separates irreducible Bernoulli variance from squared probability error.",
+        "zh": "Brier 分解将 Bernoulli 不可约方差与概率误差平方分离。"
+      },
+      "evidence_source": "failureatlas/ml.py"
+    },
+    {
+      "source": "FA-ML-0003",
+      "target": "E-ASSUME",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "The group probabilities are known by construction; correcting temperature is not learned from an independent calibration set.",
+        "zh": "分组真实概率由模型设定，温度修正并非从独立校准集估计。"
+      },
+      "evidence_source": "failureatlas/ml.py"
     }
   ]
 }

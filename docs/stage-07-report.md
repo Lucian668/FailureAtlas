@@ -47,3 +47,9 @@ The true correction is known by construction; this is not fitted calibration or 
 ## Interface and verification
 
 The new track lives at `website/labs/ml/`, reached from Live Laboratories, preserving the four top-level workspace categories. Shared EN/ZH preference, five additional LaTeX sources compiled into MathML, responsive scientific plots, and language-independent result JSON are provided. The new browser check exercises parameter changes, language state, math layout, JSON export and mobile width. Offline fixture testing does not establish real hosted HTTP or all-browser compatibility. Continuous integration, deployment and weekly verification include the new tests. Future work: finite-sample experiments with frozen seeds and splits; larger CPU benchmarks; support for externally reviewed plugins.
+
+## Knowledge graph integration
+
+Added three experiment nodes, three mathematical mechanism nodes and six curated links, preserving all previous edges. The shared assumption-limitation node is intentionally not a causal bridge. The graph source revision is the remote code commit `c67d219dbc26f8861c235fbe97d04c7aad97d4a9`, which contains the new implementation and all unchanged original evidence source files.
+
+Final review: at a/T=16, direct log(1−q) lost precision (absolute error ≈0.00487 in the expected loss). Both kernels now compute the stable equivalent (1−p)z+log(1+exp(−z)), z=(a/T)logit(p). The graph is pinned to the preceding code commit, whose Brier and population-risk explanations remain valid; this numerical refinement does not change those relationships.

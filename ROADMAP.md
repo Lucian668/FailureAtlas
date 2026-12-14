@@ -46,6 +46,7 @@
 ## Stage 07 — machine learning robustness
 - [x] Exact synthetic population models for two-prototype 1-NN, shortcut selection and confidence calibration.
 - [x] Independent Python references, browser controls, bilingual plots and LaTeX.
+- [x] Integrate the three experiments into the bilingual knowledge graph.
 - [ ] Finite-sample benchmarks with frozen splits, calibration sets and seeds.
 
 ## Stage 08 — general counterexample discovery

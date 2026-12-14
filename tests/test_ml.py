@@ -34,6 +34,10 @@ class MLTest(unittest.TestCase):
                 self.assertGreaterEqual(r['brier']+1e-14,perfect['brier'])
                 self.assertGreaterEqual(r['nll']+1e-14,perfect['nll'])
 
+    def test_extreme_log_loss(self):
+        # High-precision reference for a/T=16, checked independently.
+        self.assertAlmostEqual(ml.calibration(4,.25)["nll"],3.725238913135367,places=12)
+
     def test_invalid_inputs(self):
         for d in (-1,257,2.5,True):
             with self.assertRaises(ValueError): ml.dimension(d)

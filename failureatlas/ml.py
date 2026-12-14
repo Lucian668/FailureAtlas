@@ -39,7 +39,9 @@ def calibration(scale: float, temp: float) -> dict:
     # Brier decomposition into irreducible variance plus squared probability bias.
     accuracy = sum(g['weight']*g['truth'] for g in groups)
     brier = sum(g['weight']*(g['truth']*(1-g['truth'])+(g['confidence']-g['truth'])**2) for g in groups)
-    nll = -sum(g['weight']*(g['truth']*log(g['confidence'])+(1-g['truth'])*log1p(-g['confidence'])) for g in groups)
+    # Stable Bernoulli log loss from the positive logit, avoiding cancellation at q≈1.
+    nll = sum(g['weight']*((1-g['truth'])*z+log1p(exp(-z)))
+              for g in groups for z in [scale/temp*log(g['truth']/(1-g['truth']))])
     gap = sum(g['weight']*abs(g['confidence']-g['truth']) for g in groups)
     return dict(scale=scale,temp=temp,groups=groups,accuracy=accuracy,brier=brier,nll=nll,gap=gap)
 
