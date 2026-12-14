@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-alpha.8 — fixed-plan statistical reliability
+
+- Integrated paired and group bootstrap audit in Prediction correction, linked forest and distribution charts, four fixed contrasts and optional family adjustment.
+- Independent Python replay, validated project archives and public Pages audit smoke test.
+
 ## 0.2.0-alpha.7 — three-way prediction correction
 - Native prediction repair with explicit discovery / fit / test partitions, optional group-ID separation, frozen top rule and clipped median residual.
 - Compare no change, global correction and localized intervention; report all negative effects, linked ECDF and sample inspector, export CSV/JSON and validated project assets.

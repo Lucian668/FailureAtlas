@@ -6,6 +6,14 @@ An open atlas of executable counterexamples, algorithmic failure boundaries, and
 
 [中文说明](README_CN.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
+## Statistical reliability audit (Stage 18)
+
+Open [Prediction correction](https://lucian668.github.io/FailureAtlas/studio/#correction), reveal a frozen final-test result, then run the statistical audit. Paired row or whole-group bootstrap, four fixed contrasts, optional Bonferroni-adjusted percentile intervals, linked forest plot and resampling histogram, JSON/CSV export and validated project archive. See [method, limitations and benchmarks](docs/stage-18-report.md).
+
+```sh
+python -m failureatlas.inference --verify examples/inference/demo-report.json
+```
+
 ## Prediction correction (Stage 17)
 
 [Open prediction correction](https://lucian668.github.io/FailureAtlas/studio/#correction). Import an explicit `discovery` / `fit` / `test` CSV or TSV, optionally enforce disjoint group IDs, pre-register a correction cap, freeze a discovery rule and fit a bounded median residual. Reveal final-test results only after freezing; compare no change, global offset and local offset, inspect worsened rows, export and archive evidence. No random split or post-test method selection is performed. The browser holds the file; this is procedural separation, not cryptographic blinding. [Protocol and benchmark](docs/stage-17-report.md).

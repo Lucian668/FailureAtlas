@@ -130,3 +130,9 @@
 - [x] Explicit discovery/fit/test partitions, optional group-ID separation, frozen rule, bounded median correction, global baseline and no-change control.
 - [x] Native workspace, outcome and adverse-row inspection, verified project assets and independent replay.
 - [ ] External locked test custody, statistical uncertainty and grouped evaluation, multiple-rule optimization, real-world benchmark, first-class shared dataset objects.
+
+## Stage 18 — statistical reliability
+- [x] Fixed-plan paired and whole-group bootstrap, explicit small-support/undefined/constant diagnostics.
+- [x] Four fixed contrasts, optional Bonferroni-adjusted percentile intervals, linked forest/distribution and export.
+- [x] Project archive and independent replay; extend real Pages verification.
+- [ ] Independent real-data benchmark, shared data assets, group-equal estimands and robust interval alternatives.

@@ -4,6 +4,10 @@
 
 首版实现 8 个实验、187 个离散参数配置及 400 个二维欧拉稳定性网格点。全部由 Python 标准库计算生成，网站直接读取结果，无服务器计算依赖。初版仅覆盖数值分析、优化和统计三个领域。
 
+## 统计可靠性审计（Stage 18）
+
+进入[预测模型修复](https://lucian668.github.io/FailureAtlas/studio/#correction)，冻结方案、揭示最终测试后运行统计审计。支持配对行重采样、完整分组 Bootstrap、四项预设对照、可选 Bonferroni 百分位区间、森林图与分布联动、JSON/CSV 导出及项目归档。详见[方法、实验与限制](docs/stage-18-report.md)。
+
 ## Stage 17：预测模型修复
 
 [进入预测修复](https://lucian668.github.io/FailureAtlas/studio/#correction)。上传含 `discovery`、`fit`、`test` 显式分区的 CSV/TSV，支持检查分组标识跨区泄漏；预设干预上限，在发现集冻结规则，在拟合集估计有界中位残差，最后揭示独立测试结果。比较不修复、全局校正及局部校正，查看误差增大样本、联动 ECDF，导出并归档证据。流程隔离不等于密码学盲测，已观察的测试集不能用于再次选参。[研究协议与验收](docs/stage-17-report.md)。
