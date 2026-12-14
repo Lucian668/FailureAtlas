@@ -1,0 +1,13 @@
+# Stage 24 — Experiment history and numerical differences
+
+Notebook pipeline attempts are now archived automatically as immutable project items (notebook-run); the user can also import prior fa-notebook-run-1 JSON records individually. New attempts cannot silently overwrite an unarchived previous attempt if local storage is full. The archive retains the existing project/item/size bounds. A successful automatic archive survives refresh and is included in project backups. Reopen individual records and compare any two, including order reversal. Importing records never executes code.
+
+Run records are validated for internal status, step order, source/input, language, timeout and observation consistency. A structural check is not independent experimental verification. Matching by stable cell ID, comparison distinguishes added, removed, configuration changed, outcome changed, no paired observation, and unchanged. Shared Python prefix changes are explicitly tracked. Matching top-level finite numerical JSON output fields receive exact before/after/delta values; no semantic, causal, or statistical inference is made. Text diffs and original outputs remain inspectable.
+
+## Acceptance gates
+- Node regressions: storage round trip, paired observations, shared-prefix changes, malformed records, added/removed cells, and numeric JSON fields.
+- Actual HTTP-origin Chromium smoke: run two JS cells versions, ensure both automatically archive, reload, inspect each, export and check the numerical comparison. Synthetic data only.
+- For an externally supplied real case, run `python scripts/run_history_acceptance.py baseline.json candidate.json`. It imports both records into a fresh local HTTP browser context, reloads, separately opens each and validates numeric comparison export. This is a parameterized acceptance harness, not a claim that a particular private dataset has been tested in a browser.
+- The gas sensor summary case remains in user-local JSON records, not bundled as a public research case. Frozen aggregate arithmetic can be replayed without retraining; a previously reported concentration-weighted summary is not a fresh cell-level recomputation.
+
+Stage 23 PR was merged and its Pages deployment succeeded. Stage 24 requires green CI and separate browser acceptance before claiming deployment or full end-to-end validation. Current local environment cannot clone GitHub (DNS failure). Model-level checks using the fetched branch's actual model and archive modules against the gas-sensor aggregate values retained two entries after serialization/reload and produced three numerical comparison fields. This is not the browser refresh test.
