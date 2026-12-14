@@ -125,3 +125,8 @@
 - [x] Exact continuous cost bounds and feasible grid witness, including unresolved and certified infeasible states.
 - [x] Native Studio workflow, project archive, import from Certificate Studio and independent replay.
 - [ ] Black-box repair, data-driven corrections with a truly untouched final test split, shared project datasets.
+
+## Stage 17 — data-driven correction
+- [x] Explicit discovery/fit/test partitions, optional group-ID separation, frozen rule, bounded median correction, global baseline and no-change control.
+- [x] Native workspace, outcome and adverse-row inspection, verified project assets and independent replay.
+- [ ] External locked test custody, statistical uncertainty and grouped evaluation, multiple-rule optimization, real-world benchmark, first-class shared dataset objects.

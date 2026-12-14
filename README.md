@@ -6,6 +6,14 @@ An open atlas of executable counterexamples, algorithmic failure boundaries, and
 
 [中文说明](README_CN.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
+## Prediction correction (Stage 17)
+
+[Open prediction correction](https://lucian668.github.io/FailureAtlas/studio/#correction). Import an explicit `discovery` / `fit` / `test` CSV or TSV, optionally enforce disjoint group IDs, pre-register a correction cap, freeze a discovery rule and fit a bounded median residual. Reveal final-test results only after freezing; compare no change, global offset and local offset, inspect worsened rows, export and archive evidence. No random split or post-test method selection is performed. The browser holds the file; this is procedural separation, not cryptographic blinding. [Protocol and benchmark](docs/stage-17-report.md).
+
+```sh
+python -m failureatlas.correction --verify examples/correction/demo-report.json
+```
+
 ## Repair Studio (Stage 16)
 
 [Open certified repair](https://lucian668.github.io/FailureAtlas/studio/#repair). Define or import a sparse quadratic margin, assign intervention weights, lock variables, and choose a required margin. Exact dyadic branch-and-bound reports a continuous lower cost bound and a feasible upper witness, with explicit unresolved/infeasible distinctions. Linked slice, convergence and intervention plan; export LaTeX and replayable JSON or archive in a project. See [Stage 16 report](docs/stage-16-report.md).

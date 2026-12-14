@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-alpha.7 — three-way prediction correction
+- Native prediction repair with explicit discovery / fit / test partitions, optional group-ID separation, frozen top rule and clipped median residual.
+- Compare no change, global correction and localized intervention; report all negative effects, linked ECDF and sample inspector, export CSV/JSON and validated project assets.
+- Test reveal is a procedural UI lock, not blind custody; independent Python replay checks frozen statistics and every test row.
+
 ## 0.2.0-alpha.6 — certified minimum-cost repair
 - Native quadratic repair workbench with protected variables, exact weighted L1 cost bounds, feasible witnesses and explicit unresolved/infeasible distinctions.
 - Gradient-based cost tightening, deterministic best-first branch-and-bound, model/evidence import, linked slice and convergence views, LaTeX export and replayable project assets.

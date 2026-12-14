@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: '22'
       - run: python -m unittest discover -s tests -v
+      - run: python -m failureatlas.correction --verify examples/correction/demo-report.json
       - run: python -m failureatlas build --output /tmp/atlas.json
       - run: python -m failureatlas verify --output /tmp/atlas.json
       - run: python -m pip install jsonschema
@@ -27,7 +28,7 @@ jobs:
       - run: python scripts/build_directory.py --check
       - run: node --check website/app.js
       - run: node --check website/i18n.js
-      - run: node --test tests/test_labs.cjs tests/test_boundary2d.cjs tests/test_graph.cjs tests/test_ml.cjs tests/test_counterexamples.cjs tests/test_compare.cjs tests/test_research.cjs tests/test_certify.cjs tests/test_judge.cjs tests/test_discovery.cjs tests/test_projects.cjs tests/test_data.cjs tests/test_repair.cjs
+      - run: node --test tests/test_labs.cjs tests/test_boundary2d.cjs tests/test_graph.cjs tests/test_ml.cjs tests/test_counterexamples.cjs tests/test_compare.cjs tests/test_research.cjs tests/test_certify.cjs tests/test_judge.cjs tests/test_discovery.cjs tests/test_projects.cjs tests/test_data.cjs tests/test_repair.cjs tests/test_correction.cjs
       - run: node --check website/boundaries/app.js
       - run: node --check website/graph/app.js
       - run: node --check website/labs/ml/app.js
@@ -65,6 +66,7 @@ jobs:
           python scripts/project_browser_smoke.py
           python scripts/data_browser_smoke.py
           python scripts/repair_browser_smoke.py
+          python scripts/correction_browser_smoke.py
           python scripts/studio_http_smoke.py
         env:
           SCREENSHOT_DIR: /tmp/failureatlas-ui
