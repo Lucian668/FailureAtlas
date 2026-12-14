@@ -1,0 +1,18 @@
+# Stage 19 — project research notebook
+
+## Scope / 研究目标
+A native Studio workspace links project-owned CSV/TSV data, narrative, reviewed formula previews, executable code, interactive numeric distributions, and archived evidence. It does not introduce a new external service. A one-click synthetic sample project provides a reproducible starting point. Source assets remain immutable snapshots; explicit saving creates a new notebook snapshot. Saved notebook references prevent deleting the referenced asset until those snapshots are removed. Project backups still use `fa-projects-1` with new artifact kinds.
+
+## Protocol
+- `fa-dataset-1`: name, text, delimiter, recomputed row/column counts; same parser as Data Studio (1 million characters, 10,000 rows, 32 columns).
+- `fa-notebook-1`: title, up to 24 ordered cells, stable IDs, asset references, recorded code observations. Documents are limited to 300,000 serialized characters; the existing global archive cap is 3,500,000 characters, 12 projects and 20 artifacts per project.
+- Code accepts a referenced dataset as stdin (up to 65,536 characters). Each run uses a new existing isolated runner, no persistent variables, no automatic execution on restore, no package/kernel sharing. The existing runner is not a production-grade untrusted-code sandbox. Outputs are bounded and stored as observations, not authenticated evidence. Editing the cell clears its observation.
+- Charts apply the existing strict decimal parser, exclude missing/nonfinite/out-of-range values, and compute equal-width bins with the last endpoint included. Constant values form one bin. Counts conserve all eligible rows. Clicking a bin reveals up to 20 source data-row indices.
+- Three-way `split` assets handed to Data Studio are scoped to discovery + fit; fit becomes validation and test rows are removed. Correction gets the original asset. A scoped copy is serialized; original data are unchanged. Notebook charts and code can access all uploaded rows, so this is not blind custody. Other split conventions are not automatically remapped. Do not inspect sealed test data.
+- Markdown contains narrative, LaTeX source, code, observed stdout, numeric bin tables and asset IDs. The project archive is the portable bundle containing referenced data/evidence. Custom LaTeX is exported without a general live renderer; three reviewed presets render using existing MathML. Markdown is text, not a sanitized HTML publishing pipeline.
+
+## Validation
+The notebook Node tests cover parsing, count conservation, strict numeric parsing, constant values, duplicate cells, limits, asset-kind and project lookup, snapshot round-trip, Markdown, observations, deletion protection and split scoping. The Chromium fixture uploads 72 rows, links a histogram and a real JavaScript worker, checks row selection, output 72, exports a Markdown report, opens both data tools, saves/restores a notebook and verifies project isolation. A 720-row synthetic sample hands 480 discovery/fit rows to Data Studio and successfully runs diagnostic search. Chinese/English and mobile width are checked. Existing Python/Node suites and deployment fingerprint are retained; public smoke includes notebook upload, histogram, snapshot, and cross-tool navigation.
+
+## Limits / 后续
+No multi-cell dependency scheduler, persistent Python kernel, general LaTeX live editor, full cross-tool project isolation, arbitrary graph/table visualization, cloud sync, or general data lineage graph. Existing embedded tools still retain their own working state. Code outputs are not independently replayed by import validation. Local browser storage is bounded. The public smoke test must complete for the deployed release before asserting online verification.

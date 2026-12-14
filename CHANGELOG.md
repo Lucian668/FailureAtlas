@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-alpha.9 — project research notebook
+
+- Project-owned CSV/TSV assets, notebook text/LaTeX/code/chart/evidence cells, explicit snapshot and Markdown export.
+- Cross-tool handoff, three-way diagnostic scope excluding final test, immutable saved asset references and fresh-worker execution.
+- Bilingual sample-project onboarding, linked histogram bins and row indices; validated archive restoration and deployment smoke coverage.
+
 ## 0.2.0-alpha.8 — fixed-plan statistical reliability
 
 - Integrated paired and group bootstrap audit in Prediction correction, linked forest and distribution charts, four fixed contrasts and optional family adjustment.

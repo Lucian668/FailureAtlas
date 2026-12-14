@@ -136,3 +136,10 @@
 - [x] Four fixed contrasts, optional Bonferroni-adjusted percentile intervals, linked forest/distribution and export.
 - [x] Project archive and independent replay; extend real Pages verification.
 - [ ] Independent real-data benchmark, shared data assets, group-equal estimands and robust interval alternatives.
+
+## Stage 19 — shared assets and research notebook
+- [x] Project dataset assets and notebook snapshots with asset references.
+- [x] Fresh-worker code cells, histogram drilldown, reviewed LaTeX presets, Markdown export.
+- [x] Three-way diagnostic handoff that excludes final test, and direct correction handoff.
+- [ ] Persistent notebook kernel and general LaTeX renderer.
+- [ ] Large-file storage, model assets shared across all tools, report provenance and chart component library.

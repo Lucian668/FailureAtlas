@@ -1,0 +1,27 @@
+"""Project-owned dataset, fresh worker code, chart drilldown and cross-tool flow."""
+import json, os
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+from site_fixture import inline_page
+ROOT=Path(__file__).resolve().parents[1]
+OUT=Path(os.environ.get('SCREENSHOT_DIR','/mnt/data/stage19'));OUT.mkdir(parents=True,exist_ok=True)
+html=inline_page(ROOT/'website/studio/index.html').replace('<head>','<head><base href="https://failureatlas.test/studio/"><script>const memory=new Map();Object.defineProperty(window,"localStorage",{value:{getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v))}});</script>',1)
+with sync_playwright() as p:
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
+    page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    page.set_content(html);page.locator('#language').select_option('zh');page.locator('nav a[href="#projects"]').click();page.locator('#project-name').fill('预测误差研究');page.locator('#project-form button').click();page.locator('nav a[href="#notebook"]').click();expect(page.locator('#nb-project')).to_have_text('预测误差研究')
+    text='split,region,truth,prediction\n'+''.join(f'{s},{"south" if i%2 else "north"},{i},{i+(9 if i%2 else 1)}\n' for s in ['discovery','fit','test'] for i in range(1,25))
+    page.locator('#nb-file').set_input_files({'name':'predictions.csv','mimeType':'text/csv','buffer':text.encode()});expect(page.locator('#nb-assets .nb-asset')).to_have_count(1);expect(page.locator('#nb-assets')).to_contain_text('72 × 4')
+    page.locator('#nb-title').fill('预测模型误差与修复分析');page.locator('#nb-add button').nth(0).click();page.locator('.nb-cell[data-kind="text"] textarea').fill('在同一数据资产上探索预测误差，固定研究记录。');page.locator('#nb-add button').nth(3).click();chart=page.locator('.nb-cell[data-kind="chart"]');chart.locator('select').nth(0).select_option(index=1);chart.locator('select').nth(1).select_option('truth');expect(chart.locator('svg rect')).to_have_count(9);chart.locator('svg rect').first.click();expect(chart.locator('.nb-chart-detail')).to_contain_text('样本行')
+    page.locator('#nb-add button').nth(2).click();code=page.locator('.nb-cell[data-kind="code"]');code.locator('textarea').fill('print(stdin.trim().split(/\\n/).length-1)');code.locator('select').first.select_option(index=1);code.get_by_text('运行单元',exact=True).click();expect(code.locator('pre').first).to_have_text('72\n',timeout=20000)
+    page.locator('#nb-add button').nth(1).click();page.locator('#nb-save').click();expect(page.locator('#nb-state')).to_contain_text('就绪');page.locator('#nb-assets').get_by_text('诊断',exact=True).click();expect(page.locator('#data')).to_be_visible();expect(page.locator('#data-truth')).to_have_value('truth');expect(page.locator('#data-quality')).to_contain_text('48 行');expect(page.locator('#data-source')).to_contain_text('排除最终测试');page.locator('nav a[href="#notebook"]').click();page.locator('#nb-assets').get_by_text('校正',exact=True).click();expect(page.locator('#correction')).to_be_visible();expect(page.locator('#correction-truth')).to_have_value('truth');page.locator('nav a[href="#notebook"]').click()
+    with page.expect_download() as dl: page.locator('#nb-export').click()
+    md=Path(dl.value.path()).read_text();assert 'predictions.csv' in md and '72' in md and 'Observed output' in md and '$$' in md
+    (OUT/'notebook-report.md').write_text(md)
+    page.evaluate('scrollTo(0,0)');page.screenshot(path=str(OUT/'notebook-zh.png'),full_page=True)
+    page.locator('#language').select_option('en');expect(page.locator('#notebook h1')).to_have_text('Research notebook');page.screenshot(path=str(OUT/'notebook-en.png'),full_page=True)
+    page.locator('nav a[href="#projects"]').click();page.locator('#project-name').fill('Other project');page.locator('#project-form button').click();page.locator('nav a[href="#notebook"]').click();expect(page.locator('#nb-assets .nb-asset')).to_have_count(0);expect(page.locator('.nb-cell')).to_have_count(0);page.locator('#active-project').select_option(index=1);expect(page.locator('#nb-assets .nb-asset')).to_have_count(1);expect(page.locator('.nb-cell')).to_have_count(4)
+    page.locator('nav a[href="#projects"]').click();page.locator('#artifact-list').get_by_text('Open notebook').click();expect(page.locator('.nb-cell[data-kind="code"] pre').first).to_have_text('72\n');expect(page.locator('.nb-cell[data-kind="math"] math')).to_have_count(1)
+    page.locator('#nb-demo').click();expect(page.locator('#nb-assets')).to_contain_text('720 ×');expect(page.locator('.nb-cell')).to_have_count(4);assert page.locator('.nb-cell[data-kind="code"] pre').count()==0;page.locator('#nb-assets').get_by_text('Diagnose',exact=True).click();expect(page.locator('#data-quality')).to_contain_text('480 rows');page.locator('#data-run').click();expect(page.locator('#data-result')).to_be_visible();page.locator('nav a[href="#notebook"]').click()
+    page.set_viewport_size({'width':390,'height':844});page.locator('#language').select_option('zh');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(OUT/'notebook-mobile.png'),full_page=True)
+    assert not errors,errors;browser.close();print('PASS: shared dataset, code worker, chart row drilldown, Markdown, cross-tool load, project isolation, bilingual mobile')

@@ -6,6 +6,10 @@ An open atlas of executable counterexamples, algorithmic failure boundaries, and
 
 [中文说明](README_CN.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
+## Research Notebook (Stage 19)
+
+[Open the notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook). Create a sample project or upload a CSV/TSV once and reuse it in code cells, numeric histograms, Data Studio and Prediction correction. Save explicit notebook snapshots containing text, LaTeX sources, code, asset links and recorded outputs; export Markdown. Reviewed formula presets render as MathML. Code cells use fresh isolated workers, not a persistent kernel. For a `discovery` / `fit` / `test` dataset, the diagnostic handoff excludes test rows and maps fit to validation; correction receives the original dataset. [Protocol and validation](docs/stage-19-report.md).
+
 ## Statistical reliability audit (Stage 18)
 
 Open [Prediction correction](https://lucian668.github.io/FailureAtlas/studio/#correction), reveal a frozen final-test result, then run the statistical audit. Paired row or whole-group bootstrap, four fixed contrasts, optional Bonferroni-adjusted percentile intervals, linked forest plot and resampling histogram, JSON/CSV export and validated project archive. See [method, limitations and benchmarks](docs/stage-18-report.md).
