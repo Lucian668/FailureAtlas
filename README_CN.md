@@ -71,3 +71,14 @@ python -m failureatlas.ml calibration --scale 2 --temp 2
 ```
 
 详细推导、数值及限制见 [Stage 07 报告](docs/stage-07-report.md)。
+
+## Stage 08：数学反例发现
+
+从实时实验室进入“数学反例发现”。三个命题覆盖最小度与连通性、欧拉图与 Hamilton 圈、矩阵零乘积的逆序。对指定有限空间按规模及稀疏性有序枚举，或先寻找稠密反例再局部简化。浏览器精确整数计算，提供反例图、矩阵乘积、预算统计、简化轨迹及 JSON 导出；导出记录可用 Python 独立重放。
+
+```sh
+python -m failureatlas.counterexamples --claim zero-product --max-n 2 --mode shrink > witness.json
+python -m failureatlas.counterexamples --verify witness.json
+```
+
+[反例协议](docs/counterexample-protocol.md) · [Stage 08 验收报告](docs/stage-08-report.md)。当前限于三个内置命题及小规模对象，不接受任意数学命题。

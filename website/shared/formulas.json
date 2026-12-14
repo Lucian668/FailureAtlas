@@ -21,5 +21,9 @@
   "ml-cv": "\\frac{\\sigma_X}{\\mathbb E X}=\\frac{1}{\\sqrt d},\\qquad d>0",
   "ml-shift": "h^*=\\arg\\max_{h\\in\\{h_s,h_c\\}}P_{\\rm train}(h(X)=Y)",
   "ml-calibration": "q_T=\\sigma\\!\\left(\\frac{a}{T}\\log\\frac{p}{1-p}\\right),\\qquad T>0",
-  "ml-brier": "\\mathbb E[(q-Y)^2]=p(1-p)+(q-p)^2"
+  "ml-brier": "\\mathbb E[(q-Y)^2]=p(1-p)+(q-p)^2",
+  "ce-degree": "\\delta(G)\\geq 2\\;\\Longrightarrow\\;c(G)=1",
+  "ce-hamilton": "n\\geq 3,\\ c(G)=1,\\ \\forall v\\in V:\\deg(v)\\equiv0\\pmod{2}\\;\\Longrightarrow\\;H(G)=1",
+  "ce-product": "AB=0\\;\\Longrightarrow\\;BA=0",
+  "ce-logic": "P(x)\\Longrightarrow Q(x),\\qquad P(x)\\land\\neg Q(x)"
 }

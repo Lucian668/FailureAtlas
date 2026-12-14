@@ -6,7 +6,7 @@
 - [x] Interactive catalog, parameter exploration, plots, JSON export
 - [x] CI, weekly checks, deployment workflow, contribution templates
 - [x] Publish remote GitHub repository (Stage 03)
-- [ ] Enable Pages using GitHub Actions
+- [x] Enable Pages using GitHub Actions (Stage 05; Stage 07 deploy passed)
 - [x] Offline Chromium DOM integration check (local fixture; desktop/mobile)
 - [ ] Real HTTP and hosted deployment verification
 
@@ -15,7 +15,7 @@
 - Implement cross-platform numerical tolerance comparison and formal schema checks in CI.
 - [x] Add adaptive 1D boundary search with analytic ground truth and finite evaluation budget.
 - [x] Minimum coin counterexample search.
-- [ ] Extend counterexample search to finite graphs.
+- [x] Extend counterexample search to finite graphs (Stage 08).
 - [x] Bilingual interface, keyboard and responsive layout smoke checks.
 - [ ] Full accessibility audit and cross-browser coverage.
 - Target 20 experiments after independent verification, not a quota-driven merge.
@@ -50,7 +50,12 @@
 - [ ] Finite-sample benchmarks with frozen splits, calibration sets and seeds.
 
 ## Stage 08 — general counterexample discovery
-- Property-based search, deterministic witness minimization, finite graph counterexamples.
+- [x] Three curated exact predicates, finite graph and matrix enumeration, deterministic minimum certificates.
+- [x] Budgeted local graph deletion / matrix entry zeroing, replayable JSON, bilingual interactive workbench.
+- [ ] External predicate registration, property-based sampling, SMT integration and symmetry reduction.
+
+## Stage 09 — reliability comparison
+- Compare methods on shared, documented experimental conditions; include resource budgets and evidence scope.
 
 ## Long term
 - Reproducibility and scientific robustness benchmarks, AI-assisted proposal generation,

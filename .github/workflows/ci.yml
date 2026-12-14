@@ -26,10 +26,11 @@ jobs:
       - run: python scripts/check_schema.py
       - run: node --check website/app.js
       - run: node --check website/i18n.js
-      - run: node --test tests/test_labs.cjs tests/test_boundary2d.cjs tests/test_graph.cjs tests/test_ml.cjs
+      - run: node --test tests/test_labs.cjs tests/test_boundary2d.cjs tests/test_graph.cjs tests/test_ml.cjs tests/test_counterexamples.cjs
       - run: node --check website/boundaries/app.js
       - run: node --check website/graph/app.js
       - run: node --check website/labs/ml/app.js
+      - run: node --check website/labs/counterexamples/app.js
       - run: node --check website/labs/lab.js
   math-and-ui:
     runs-on: ubuntu-latest
@@ -51,5 +52,6 @@ jobs:
           python scripts/boundary_browser_smoke.py
           python scripts/graph_browser_smoke.py
           python scripts/ml_browser_smoke.py
+          python scripts/counterexamples_browser_smoke.py
         env:
           SCREENSHOT_DIR: /tmp/failureatlas-ui

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-alpha.8 — finite counterexample discovery
+- Exact graph and matrix predicates, ordered minimum and dense-first local shrinking, explicit finite exhaustion and budget states.
+- Bilingual laboratory with graph / matrix visualization, four LaTeX formulas, JSON evidence and CLI replay.
+- Stage 07 remote CI and Pages deployment passed.
+
 ## 0.1.0-alpha.7 — machine learning robustness
 - Three controlled synthetic population experiments: distance concentration, shortcut learning under shift, and confidence calibration.
 - Independent Python references, five new LaTeX formulas, live bilingual graphics and JSON export.

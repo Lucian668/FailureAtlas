@@ -106,3 +106,15 @@ node --test tests/test_ml.cjs
 ```
 
 See [Stage 07 report](docs/stage-07-report.md). The original eight reference experiments and two dynamical-system experiments are retained.
+
+## Mathematical counterexamples (Stage 08)
+
+Open the Counterexample laboratory from Live Laboratories (`/labs/counterexamples/`). Search three curated implications over labelled simple graphs (1–6 vertices) and integer matrix pairs (order 1–2, entries −1, 0, 1). Ordered enumeration certifies the minimum in its finite ordering; dense-first search supports local witness simplification. No-witness outcomes distinguish an exhausted finite domain from an exhausted evaluation budget. Browser reports are exact and replayable with the independent Python CLI:
+
+```sh
+python -m failureatlas.counterexamples --claim zero-product --max-n 2 --mode shrink > witness.json
+python -m failureatlas.counterexamples --verify witness.json
+node --test tests/test_counterexamples.cjs
+```
+
+See [counterexample protocol](docs/counterexample-protocol.md) and [Stage 08 report](docs/stage-08-report.md). This is a finite, curated discovery engine, not a parser or theorem prover for arbitrary claims.
