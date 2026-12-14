@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: '22'
       - run: python -m unittest discover -s tests -v
-      - run: node --test tests/test_labs.cjs tests/test_boundary2d.cjs tests/test_graph.cjs tests/test_ml.cjs tests/test_counterexamples.cjs tests/test_compare.cjs tests/test_research.cjs tests/test_certify.cjs
+      - run: node --test tests/test_labs.cjs tests/test_boundary2d.cjs tests/test_graph.cjs tests/test_ml.cjs tests/test_counterexamples.cjs tests/test_compare.cjs tests/test_research.cjs tests/test_certify.cjs tests/test_judge.cjs
       - run: node --check website/boundaries/app.js
       - run: node --check website/graph/app.js
       - run: node --check website/labs/ml/app.js
@@ -30,6 +30,8 @@ jobs:
       - run: node --check website/labs/compare/app.js
       - run: node --check website/labs/research/app.js
       - run: node --check website/labs/certify/app.js
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run runtime:build
       - run: python -m failureatlas build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

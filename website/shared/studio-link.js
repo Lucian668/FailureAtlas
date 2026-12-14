@@ -1,0 +1,2 @@
+'use strict';
+(()=>{const script=document.currentScript;if(!script?.src)return;const nav=document.querySelector('header nav')||document.querySelector('header');if(!nav)return;const a=document.createElement('a');a.href=new URL('../studio/',script.src);a.style.fontWeight='650';a.style.whiteSpace='nowrap';const language=document.getElementById('language');const render=()=>a.textContent=(language?.value==='zh'?'统一工作台 ↗':'Studio ↗');render();language?.addEventListener('change',render);nav.append(a);})();

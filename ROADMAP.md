@@ -99,3 +99,10 @@
 - [ ] Independent benchmark suite, harder rotated/correlated models, interval plugins and arbitrary-domain normalization.
 - [ ] Move remaining workspaces to a consistent application shell; improve project persistence and keyboard/accessibility coverage.
 - [ ] Graph-isomorphism pruning and constraints (deferred in favor of the user-requested practical tool).
+
+## Stage 13 — unified Studio and code testing
+- [x] Native app shell, grouped navigation, bilingual command search, default entry and legacy compatibility.
+- [x] Native code testing workbench: JS/TS, explicit/reference comparison, seeded inputs, failure reload, evidence verifier.
+- [ ] Python preview live integration verification and additional language adapters with hardened execution isolation.
+- [ ] Migrate legacy tools to shared native components and project artifact model; multi-project history, cloud-independent project bundle.
+- [ ] Property-based/metamorphic tests, failing-input minimization, performance regressions, model data ingestion and repair optimizer.

@@ -33,5 +33,6 @@
   "highdim-sphere": "g(x)=4\\sum_{i=1}^{d}x_i^2-d,\\qquad x\\in[0,1]^d",
   "highdim-plane": "g(x)=2\\sum_{i=1}^{d}x_i-d,\\qquad x\\in[0,1]^d",
   "cert-centered": "g(c+h)=g(c)+\\nabla g(c)^\\top h+\\sum_{i\\leq j}a_{ij}h_i h_j",
-  "cert-sensitivity": "i^*=\\arg\\max_i (u_i-l_i)\\sup_{x\\in Q}|\\partial_i g(x)|"
+  "cert-sensitivity": "i^*=\\arg\\max_i (u_i-l_i)\\sup_{x\\in Q}|\\partial_i g(x)|",
+  "judge-tolerance": "|a-b|\\leq\\varepsilon_a+\\varepsilon_r|b|"
 }

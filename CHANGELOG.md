@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-alpha.3 — unified Studio and code testing
+- Task-grouped application shell, command search, default entry migration and compatible standalone links.
+- Actual browser JS/TS execution, Python/Pyodide preview adapter, expected-output and reference differential testing, seeded stress cases, source/text/suite imports, failure reload and JSON/CSV evidence.
+- Private worker message channel, opaque sandbox, timeout/cancel, output caps, independent output-comparison verifier, one new LaTeX formula.
+- Local JS/TS Chromium tests pass; actual HTTP and Python CDN tests configured separately in CI and not locally verified.
+
 ## 0.2.0-alpha.2 — Certificate Studio
 - Custom sparse quadratic models, three exact enclosure/split strategies, certified distance bounds and inspectable slices.
 - Model import, zoom, keyboard inspection, CSV/LaTeX and full replayable evidence export; new application-style UI pilot and primary homepage entry.

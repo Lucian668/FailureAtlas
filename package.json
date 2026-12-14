@@ -1,7 +1,14 @@
 {
   "name": "failureatlas-build",
-  "version": "0.2.0-alpha.2",
+  "version": "0.2.0-alpha.3",
   "private": true,
-  "scripts": {"math:build": "node scripts/render_math.cjs", "math:check": "node scripts/render_math.cjs --check"},
-  "devDependencies": {"mathjax-full": "3.2.2"}
+  "scripts": {
+    "math:build": "node scripts/render_math.cjs",
+    "math:check": "node scripts/render_math.cjs --check",
+    "runtime:build": "node scripts/build_runtime.cjs"
+  },
+  "devDependencies": {
+    "mathjax-full": "3.2.2",
+    "typescript": "5.8.3"
+  }
 }

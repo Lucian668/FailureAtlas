@@ -6,6 +6,12 @@ An open atlas of executable counterexamples, algorithmic failure boundaries, and
 
 [中文说明](README_CN.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
+## FailureAtlas Studio (Stage 13)
+
+[Open the unified workspace](https://lucian668.github.io/FailureAtlas/studio/). Ordinary visits to the site root now open Studio; existing experiment deep links and `?legacy=1` continue working. Test your own JS / TS source, or try the Python preview, against expected outputs or reference code. Generate deterministic stress inputs, inspect per-case verdicts and durations, reload failed inputs, and export a reproducible test suite/report. Source, input and expected-output text imports never execute automatically. Use `Ctrl+K` for task search.
+
+For local TypeScript support run `npm install --ignore-scripts`, `npm run runtime:build`, then `python -m http.server --directory website 8000`. Python preview requires the pinned Pyodide CDN; local execution has not yet been independently verified. Only run trusted code. See [code testing protocol](docs/code-testing-protocol.md) and [Stage 13 report](docs/stage-13-report.md).
+
 ## Certificate Studio (Stage 12)
 
 **Use your own model**, not only a built-in example. Open [Certificate Studio](https://lucian668.github.io/FailureAtlas/labs/certify/) (or `website/labs/certify/` from the local site). Define a sparse quadratic margin over a normalized 2–6 dimensional cube. Compare three exact enclosure strategies, inspect a section and certified distance to failure, and export the whole partition, convergence CSV, LaTeX, and replayable evidence. No backend or arbitrary code execution. [Method and benchmark report](docs/stage-12-report.md).
