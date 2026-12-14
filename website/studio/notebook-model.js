@@ -77,6 +77,17 @@ function validateRun(r){
  if(JSON.stringify(out).length>1400000)throw Error('Run record size limit');
  return out;
 }
+/* Compare explicitly named top-level finite JSON numbers; never parse arbitrary prose. */
+function numericPairs(a,b){
+ try{
+  const x=JSON.parse(a),y=JSON.parse(b);
+  if(!x||!y||Array.isArray(x)||Array.isArray(y)||typeof x!=='object'||typeof y!=='object')return [];
+  const out=[];for(const k of Object.keys(x).sort()){
+   if(k.length>80||!Object.prototype.hasOwnProperty.call(y,k)||typeof x[k]!=='number'||typeof y[k]!=='number'||!Number.isFinite(x[k])||!Number.isFinite(y[k])||!Number.isFinite(y[k]-x[k]))continue;
+   out.push({key:k,before:x[k],after:y[k],delta:y[k]-x[k]});if(out.length>=24)break;
+  }return out;
+ }catch{return [];}
+}
 function compareRuns(a,b){
  a=validateRun(a);b=validateRun(b);
  const am=new Map(a.plan.steps.map((s,i)=>[s.id,{s,e:a.entries[i],i}])),bm=new Map(b.plan.steps.map((s,i)=>[s.id,{s,e:b.entries[i],i}]));
@@ -90,9 +101,9 @@ function compareRuns(a,b){
   if(x.s.execution==='shared-python'&&y.s.execution==='shared-python'&&JSON.stringify(prefix(a,x.i))!==JSON.stringify(prefix(b,y.i)))changes.push('shared-prefix');
   const u=x.e.observation,v=y.e.observation,outputChanged=u&&v?['stdout','stderr','error'].some(k=>u[k]!==v[k]):null;
   const category=changes.length?'configuration':x.e.status!==y.e.status||outputChanged===true?'outcome':!u||!v?'uncompared':'unchanged';counts[category]++;
-  rows.push({id,category,beforeIndex:x.s.index,afterIndex:y.s.index,beforeStatus:x.e.status,afterStatus:y.e.status,changes,outputChanged});
+  rows.push({id,category,beforeIndex:x.s.index,afterIndex:y.s.index,beforeStatus:x.e.status,afterStatus:y.e.status,changes,outputChanged,numericPairs:u?.status==='ok'&&v?.status==='ok'?numericPairs(u.stdout,v.stdout):[]});
  }
  return {schema:'fa-run-comparison-1',baseline:{title:a.plan.title,startedAt:a.startedAt,status:a.status},candidate:{title:b.plan.title,startedAt:b.startedAt,status:b.status},counts,rows,verified:false,limitation:'Exact recorded text comparison; differences are not causal attribution or independent replay.'};
 }
 function markdown(n,items,results={}){n=validate(n);const safe=x=>String(x).replace(/[\r\n]/g,' ');const fence=s=>'`'.repeat(Math.max(3,...(s.match(/`+/g)||[]).map(x=>x.length+1)));let out='# '+safe(n.title)+'\n\n';for(const c of n.cells){const a=c.asset?items.find(i=>i.id===c.asset):null;out+=`## ${c.kind}\n\n`;if(c.asset)out+=`Asset: ${safe(a?.name||'Missing')} (${c.asset})\n\n`;if(c.kind==='text')out+=c.source+'\n\n';else if(c.kind==='math')out+='$$\n'+c.source+'\n$$\n\n';else if(c.kind==='code'){const f=fence(c.source);out+=f+c.language+'\n'+c.source+'\n'+f+'\n\n';const r=results[c.id];if(r){const s=r.stdout||'',g=fence(s);out+='Observed output ('+safe(r.status)+(r.execution==='shared-python'?', shared Python session; live state not saved':'')+', not independently verified):\n\n'+g+'text\n'+s+'\n'+g+'\n\n';}}else if(c.kind==='chart'&&a){try{if(c.chartType&&c.chartType!=='histogram'){const h=C.analyze(a.data,c);out+='Chart: '+h.type+'\n\n```json\n'+JSON.stringify(h,null,2)+'\n```\n\n';continue;}const h=histogram(a.data,c.column);out+=`Column: ${safe(c.column)}; n=${h.n}; excluded=${h.excluded}; mean=${h.mean}\n\n| Lower | Upper | Count |\n|---:|---:|---:|\n`+h.bins.map(b=>`| ${b.lo} | ${b.hi} | ${b.rows.length} |`).join('\n')+'\n\n';}catch(e){out+='Chart unavailable: '+safe(e.message||e)+'\n\n';}}else if(c.kind==='chart')out+='Chart unavailable: dataset missing or not selected.\n\n';else if(c.kind==='evidence')out+=c.source+'\n\n';}return out;}
-return {dataset,diagnosticDataset,validate,cell,asset,histogram,markdown,clone,audit,invalidate,runPlan,runSequence,validateRun,compareRuns};});
+return {dataset,diagnosticDataset,validate,cell,asset,histogram,markdown,clone,audit,invalidate,runPlan,runSequence,validateRun,compareRuns,numericPairs};});
