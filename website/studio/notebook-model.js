@@ -21,5 +21,35 @@ function audit(n,items,results=n.observations||{}){
  const counts={ready:0,pending:0,observed:0,failed:0,blocked:0};for(const e of entries)counts[e.state]++;
  return {schema:'fa-notebook-audit-1',title:n.title,counts,entries,verified:false,limitations:['Recorded output is not independent replay.','Shared Python interpreter state is not saved.','Asset readiness does not establish scientific validity.']};
 }
+
+/* Freeze exact code and stdin before the first execution. No imported plan is executed. */
+function runPlan(n,items,shared=false){
+ const doc=validate({...n,observations:{}}),steps=[];
+ for(const [index,c] of doc.cells.entries()){
+  if(c.kind!=='code')continue;
+  const a=asset(c,items),input=a?.data.text||'';
+  if(!c.source.trim())throw Error('Cell '+(index+1)+': empty code');
+  if(input.length>65536)throw Error('Cell '+(index+1)+': input exceeds 65,536 characters');
+  steps.push({id:c.id,index:index+1,source:c.source,language:c.language,timeout:c.timeout,asset:c.asset,input,execution:shared&&c.language==='python'?'shared-python':'independent'});
+ }
+ if(!steps.length)throw Error('No code cells');
+ return {schema:'fa-run-plan-1',title:doc.title,shared:!!shared,steps};
+}
+async function runSequence(plan,execute,signal,onStep=()=>{}){
+ const entries=plan.steps.map(s=>({id:s.id,index:s.index,status:'not-run',observation:null}));
+ let status='completed';
+ for(const [i,s] of plan.steps.entries()){
+  if(signal?.aborted){status='cancelled';break;}
+  const e=entries[i];e.status='running';onStep(clone(entries));
+  let r;
+  try{r=await execute(s,signal);}catch(err){r={status:'runtime',error:String(err.message||err)};}
+  if(signal?.aborted){e.status='cancelled';status='cancelled';onStep(clone(entries));break;}
+  const allowed=['ok','runtime','compile','timeout','output-limit','unavailable'];
+  const result={status:allowed.includes(r?.status)?r.status:'runtime',stdout:String(r?.stdout||'').slice(0,65536),stderr:String(r?.stderr||'').slice(0,65536),error:String(r?.error||'').slice(0,2000),duration:Number.isFinite(r?.duration)&&r.duration>=0?r.duration:0,...(s.execution==='shared-python'?{execution:s.execution}:{})};
+  e.observation=result;e.status=result.status;onStep(clone(entries));
+  if(result.status!=='ok'){status='failed';break;}
+ }
+ return {schema:'fa-notebook-run-1',plan:clone(plan),status,entries,verified:false};
+}
 function markdown(n,items,results={}){n=validate(n);const safe=x=>String(x).replace(/[\r\n]/g,' ');const fence=s=>'`'.repeat(Math.max(3,...(s.match(/`+/g)||[]).map(x=>x.length+1)));let out='# '+safe(n.title)+'\n\n';for(const c of n.cells){const a=c.asset?items.find(i=>i.id===c.asset):null;out+=`## ${c.kind}\n\n`;if(c.asset)out+=`Asset: ${safe(a?.name||'Missing')} (${c.asset})\n\n`;if(c.kind==='text')out+=c.source+'\n\n';else if(c.kind==='math')out+='$$\n'+c.source+'\n$$\n\n';else if(c.kind==='code'){const f=fence(c.source);out+=f+c.language+'\n'+c.source+'\n'+f+'\n\n';const r=results[c.id];if(r){const s=r.stdout||'',g=fence(s);out+='Observed output ('+safe(r.status)+(r.execution==='shared-python'?', shared Python session; live state not saved':'')+', not independently verified):\n\n'+g+'text\n'+s+'\n'+g+'\n\n';}}else if(c.kind==='chart'&&a){try{if(c.chartType&&c.chartType!=='histogram'){const h=C.analyze(a.data,c);out+='Chart: '+h.type+'\n\n```json\n'+JSON.stringify(h,null,2)+'\n```\n\n';continue;}const h=histogram(a.data,c.column);out+=`Column: ${safe(c.column)}; n=${h.n}; excluded=${h.excluded}; mean=${h.mean}\n\n| Lower | Upper | Count |\n|---:|---:|---:|\n`+h.bins.map(b=>`| ${b.lo} | ${b.hi} | ${b.rows.length} |`).join('\n')+'\n\n';}catch(e){out+='Chart unavailable: '+safe(e.message||e)+'\n\n';}}else if(c.kind==='chart')out+='Chart unavailable: dataset missing or not selected.\n\n';else if(c.kind==='evidence')out+=c.source+'\n\n';}return out;}
-return {dataset,diagnosticDataset,validate,cell,asset,histogram,markdown,clone,audit,invalidate};});
+return {dataset,diagnosticDataset,validate,cell,asset,histogram,markdown,clone,audit,invalidate,runPlan,runSequence};});
