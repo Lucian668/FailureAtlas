@@ -13,7 +13,7 @@ function info(){
   $('depth-out').value=result.depth;
   $('evaluations').textContent=result.evaluations+' / '+result.budget;
   for(const state of Object.keys(result.areas))$(state).textContent=(100*result.areas[state]/result.n**2).toFixed(2)+'%';
-  const e=result.model==='euler';$('formula').textContent=e?'h = ¼ + 2u, λ = ½ + 4v; g = λh − 2':'g = 16[(u−½)² + (v−½)²] − 1';
+  const e=result.model==='euler';if(window.renderFAFormula){window.renderFAFormula($('formula'),e?'euler':'disk');}else{$('formula').textContent=e?'h = ¼ + 2u, λ = ½ + 4v; g = λh − 2':'g = 16[(u−½)² + (v−½)²] − 1';}
   $('x-min').textContent='u = 0';$('x-max').textContent='u = 1';$('axis-label').textContent=e?tr('h: 0.25–2.25','步长 h：0.25–2.25'):tr('Normalized coordinates','归一化坐标');$('y-range').textContent=e?'λ: 0.5–4.5':'v: 0–1';
   const d=result.leaves.filter(b=>b.reason==='depth').length,b=result.leaves.filter(b=>b.reason==='budget').length;
   $('summary').textContent=tr('Leaf boxes: ','叶区域：')+result.leaves.length+tr(' · Unknown at depth limit: ',' · 深度限制：')+d+tr(' · Unknown at budget limit: ',' · 预算限制：')+b;

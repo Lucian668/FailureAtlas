@@ -53,3 +53,9 @@ python -m failureatlas.boundary2d --model euler --depth 8 --budget 1025
 ## Stage 05：跨领域失效机制图谱
 
 从首页进入“失效机制图谱”，或访问 `http://localhost:8000/graph/`。当前图谱收录全部十个已有实验、九类数学机理和两类证据局限，共21条经过整理的关联。支持双语检索、节点选择、邻接关系图、关联路径查询和完整 JSON 导出。每条边均有中英文解释及固定源码版本。默认路径只包含机理关联，证据局限关联须主动启用，避免将证据性质相同误解为因果机理相同。详见[图谱协议](docs/graph-protocol.md)与[验收报告](docs/stage-05-report.md)。
+
+## Stage 06：界面重构、LaTeX 与插件 SDK
+
+首页改为四类探索入口：实验目录、实时实验、边界探索、知识图谱。统一纸面式科研视觉、导航、移动端布局与语言偏好，保留旧深链接。公式源文件为 `website/shared/formulas.json`，使用 MathJax 3.2.2 将 LaTeX 编译为原生 MathML 并随站点发布。浏览器运行时不依赖 CDN 或在线字体；实际字形由系统数学字体决定。开发者修改公式后执行 `npm install --ignore-scripts`、`npm run math:build` 和 `npm run math:check`。
+
+新增受信任的 Python 插件 SDK，支持双语清单、显式注册、参数和结果验证、复算一致性检查。运行 `python -m examples.plugin_demo` 查看示例。插件尚未自动接入网站与图谱，不具备不可信代码沙箱。详见 [插件协议](docs/plugin-sdk.md) 和 [Stage 06 验收记录](docs/stage-06-report.md)。

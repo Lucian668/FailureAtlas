@@ -46,6 +46,14 @@ Open `http://localhost:8000/graph/` or follow Mechanism graph in the navigation.
 
 Run `node --test tests/test_graph.cjs` to verify structure, evidence types, stable links and experiment coverage. See [graph protocol](docs/graph-protocol.md) and [Stage 05 report](docs/stage-05-report.md).
 
+## Unified workspaces and LaTeX (Stage 06)
+
+The overview now offers four task-based entrances: reference experiments, live labs, certified boundaries and mechanism graph. All pages use one navigation and paper-style design system, share language preferences, and retain existing deep links. The reviewed formula sources live in `website/shared/formulas.json`; MathJax 3.2.2 compiles them into native MathML, committed in `website/shared/formulas.js`. Runtime rendering requires no CDN or downloadable fonts. Modern browsers with MathML support render the formulas directly; visual typography depends on the installed math font. To edit formulas: `npm install --ignore-scripts`, `npm run math:build`, `npm run math:check`.
+
+## Trusted plugin SDK v1 (Stage 06)
+
+`failureatlas.plugins` exposes a versioned bilingual manifest, an explicit local callable registry, strict result validation, reserved IDs and deterministic replay checks. Run `python -m examples.plugin_demo`. The demonstration is not counted as a new catalog experiment and does not automatically enter the website or graph. This is a trusted-code API, not an untrusted-code sandbox; do not run plugins from unknown sources. See [Plugin SDK](docs/plugin-sdk.md) and [Stage 06 report](docs/stage-06-report.md).
+
 ## Search tools
 
 ```sh

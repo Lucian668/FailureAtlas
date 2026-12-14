@@ -5,3 +5,5 @@ Open an experiment proposal Issue with claim, assumptions, expected failure, met
 ## Graph contributions
 
 Use [the graph protocol](docs/graph-protocol.md) for mechanism and evidence-scope relations. Run `node --test tests/test_graph.cjs`; every new relation needs bilingual rationale and a pinned implementation source.
+
+For mathematical formulas edit `website/shared/formulas.json`, regenerate with `npm run math:build` and check the generated output. Keep English/Chinese navigation and content aligned and run the four browser smoke tests after UI changes. Trusted local plugin contributions must follow [SDK v1](docs/plugin-sdk.md); registration does not imply automatic publication or certification.

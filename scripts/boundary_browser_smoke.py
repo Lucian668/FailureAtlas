@@ -2,21 +2,21 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from site_fixture import inline_page
 root=Path(__file__).resolve().parents[1]/'website'
 lab=root/'boundaries'
-html=(lab/'index.html').read_text()
-for rel in ('../labs/style.css','style.css'):
-    html=html.replace(f'<link rel="stylesheet" href="{rel}">','<style>'+(lab/rel).read_text()+'</style>')
-for rel in ('model.js','app.js'):
-    html=html.replace(f'<script src="{rel}"></script>','<script>'+(lab/rel).read_text()+'</script>')
+html=inline_page(lab/'index.html')
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1280,'height':1000});errors=[]
     page.on('pageerror',lambda err:errors.append(str(err)));page.set_content(html)
     assert page.locator('#unknown').inner_text()=='1.38%'
+    assert page.locator('#formula math mfrac').count()==2
+    assert page.locator('#formula math').evaluate('e => getComputedStyle(e).display.includes("math") && e.getBoundingClientRect().width > 2*e.getBoundingClientRect().height')
     page.locator('#budget').select_option('1');assert page.locator('#unknown').inner_text()=='100.00%'
     page.locator('#budget').select_option('4097');assert page.locator('#unknown').inner_text()=='0.71%'
     page.locator('#model').select_option('disk');assert page.locator('#unknown').inner_text()=='0.79%'
+    assert page.locator('#formula').get_attribute('data-rendered-formula')=='disk'
     page.locator('#language').select_option('zh');assert page.locator('html').get_attribute('lang')=='zh-CN'
     assert '绘制未知' in page.locator('h1').inner_text();assert page.locator('#budget').input_value()=='4097';assert page.locator('#model').input_value()=='disk'
     page.locator('#map').hover();assert '整数判别函数界' in page.locator('#inspect').inner_text()

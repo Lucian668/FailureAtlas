@@ -30,3 +30,24 @@ jobs:
       - run: node --check website/boundaries/app.js
       - run: node --check website/graph/app.js
       - run: node --check website/labs/lab.js
+  math-and-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run math:check
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python scripts/browser_smoke.py
+          python scripts/labs_browser_smoke.py
+          python scripts/boundary_browser_smoke.py
+          python scripts/graph_browser_smoke.py
+        env:
+          SCREENSHOT_DIR: /tmp/failureatlas-ui

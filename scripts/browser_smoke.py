@@ -2,6 +2,7 @@
 import json, os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from site_fixture import inline_page, inject_fetch
 
 ROOT=Path(__file__).resolve().parents[1]
 with sync_playwright() as p:
@@ -11,16 +12,17 @@ with sync_playwright() as p:
     errors=[];page.on('pageerror',lambda err:errors.append(str(err)))
     # Offline DOM integration fixture: inline the exact local CSS/JS and serve
     # the generated JSON through a fetch stub. Does not test HTTP deployment.
-    html=(ROOT/'website/index.html').read_text()
-    css=(ROOT/'website/style.css').read_text()
-    js=(ROOT/'website/i18n.js').read_text()+'\n'+(ROOT/'website/app.js').read_text()
     fixture=(ROOT/'website/assets/atlas.json').read_text()
-    html=html.replace('<link rel="stylesheet" href="style.css">', '<style>'+css+'</style>')
-    html=html.replace('<script src="i18n.js" defer></script>','').replace('<script src="app.js" defer></script>', '<script>window.fetch=async()=>({ok:true,json:async()=>('+fixture+')});</script><script>'+js+'</script>')
+    html=inject_fetch(inline_page(ROOT/'website/index.html'),fixture)
     page.set_content(html)
     page.wait_for_function("document.getElementById('count').textContent !== '–'",timeout=5000)
     assert int(page.locator('#runs').inner_text())==sum(len(e['results']) for e in json.loads(fixture)['experiments'])
     assert page.locator('#phase-chart rect').count()==400
+    assert page.locator('#mechanism-formula math').count()==1
+    assert page.locator('.entry-card').count()==4
+    assert page.locator('.site-header nav a').count()==5
+    assert page.locator('.hero-graphic math').evaluate('e => e.getBoundingClientRect().width > 2*e.getBoundingClientRect().height')
+    assert page.locator('#mechanism-formula math').evaluate('e => getComputedStyle(e).display.includes("math")')
     assert page.locator('#status').text_content()=='reliable'
     page.locator('#parameter').fill('11')  # h=1.2
     assert page.locator('#status').text_content()=='failure'
@@ -43,6 +45,7 @@ with sync_playwright() as p:
     assert page.locator('.experiment-button').count()==2
     page.locator('[data-id="FA-STAT-0002"]').click()
     assert page.locator('#status').text_content()=='failure'
+    assert page.locator('#mechanism-formula').get_attribute('data-rendered-formula')=='FA-STAT-0002'
     with page.expect_download() as dl:
         page.locator('#download').click()
     exported=json.loads(dl.value.path().read_text())

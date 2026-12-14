@@ -46,3 +46,10 @@
 ## Long term
 - Reproducibility and scientific robustness benchmarks, AI-assisted proposal generation,
   opt-in domain plugins, documented research releases, and community governance.
+
+## Stage 06 — design system and trusted plugin foundation
+- [x] Four task-based entrances, unified bilingual navigation, responsive scientific panels.
+- [x] Reviewed LaTeX source and offline MathML output, browser regression checks.
+- [x] Explicit local plugin manifest, registry, validation and deterministic replay example.
+- [ ] Plugin catalog/graph integration, isolated untrusted execution, versioned external API.
+- [ ] Cross-browser visual review and real hosted verification.

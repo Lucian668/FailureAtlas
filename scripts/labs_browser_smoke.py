@@ -2,16 +2,17 @@
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from site_fixture import inline_page
 ROOT=Path(__file__).resolve().parents[1]
 LAB=ROOT/'website/labs'
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1280,'height':1000});errors=[]
     page.on('pageerror',lambda err:errors.append(str(err)))
-    html=(LAB/'index.html').read_text().replace('<link rel="stylesheet" href="style.css">','<style>'+(LAB/'style.css').read_text()+'</style>')
-    for name in ['model.js','lab.js']:
-        html=html.replace(f'<script src="{name}"></script>','<script>'+(LAB/name).read_text()+'</script>')
+    html=inline_page(LAB/'index.html')
     page.set_content(html)
+    assert page.locator('math').count()==5
+    assert page.locator('math mfrac').count()>=3
     assert 'Minimum counterexample: 6' in page.locator('#coin-result').inner_text()
     counts=page.locator('#newton-info').inner_text();assert sum(map(int,__import__('re').findall(r'\d+',counts)))==360**2
     page.locator('#width').select_option('2');assert page.locator('#newton-info').inner_text()!=counts

@@ -2,16 +2,12 @@
 import json, os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from site_fixture import inline_page, inject_fetch
 root=Path(__file__).resolve().parents[1]/'website';lab=root/'graph'
-html=(lab/'index.html').read_text()
-for rel in ('../labs/style.css','style.css'):
-    html=html.replace(f'<link rel="stylesheet" href="{rel}">','<style>'+(lab/rel).read_text()+'</style>')
-for rel in ('model.js','app.js'):
-    html=html.replace(f'<script src="{rel}"></script>','<script>'+(lab/rel).read_text()+'</script>')
 data=(lab/'graph.json').read_text()
-html=html.replace('<body>','<body><script>window.fetch=async()=>({ok:true,json:async()=>('+data+')});</script>',1)
+html=inject_fetch(inline_page(lab/'index.html'),data)
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+    browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.set_content(html);page.locator('#node-title').wait_for();assert page.locator('#node-title').inner_text()=='Iterative amplification'
     assert page.locator('#results button').count()==21

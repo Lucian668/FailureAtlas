@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-alpha.6 — unified workspaces and LaTeX
+- Replace fragmented navigation and dark panels with a common editorial design, four task-based entrances, responsive scientific workspaces and preserved deep links.
+- Compile 18 reviewed LaTeX formulas to native MathML using MathJax 3.2.2; no runtime network/font dependency.
+- Add explicit trusted Python plugin SDK, bilingual manifests, strict result checks and deterministic demonstration with seven test cases.
+- Extend browser integration to actual shared styles and generated math; add CI jobs for math compilation and offline browser checks.
+
 ## 0.1.0-alpha.5 — evidence-linked mechanism graph
 - Bilingual graph of 10 experiments, 9 mechanisms, 2 evidence limitations and 21 curated links.
 - Stable experiment deep links, cross-language search, typed path discovery and revision-pinned evidence.
