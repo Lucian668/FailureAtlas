@@ -20,6 +20,42 @@ with tempfile.TemporaryDirectory() as tmp:
             page.goto(base+'index.html?experiment=FA-NUM-0001#lab');expect(page.locator('#experiment-id')).to_have_text('FA-NUM-0001');assert '/studio/' not in page.url
             page.goto(base+'studio/#code');page.locator('#code-language').select_option('typescript');page.locator('#example').click();page.locator('#run').click();expect(page.locator('#run')).to_be_enabled(timeout=45000);assert page.locator('#result-rows').inner_text().count('WRONG')==2
             page.locator('nav a[href="#projects"]').click();page.locator('#project-name').fill('HTTP persistence check');page.locator('#project-form button').click();expect(page.locator('#project-title')).to_have_text('HTTP persistence check');page.locator('nav a[href="#code"]').click();page.locator('#project-save-suite').click();page.locator('nav a[href="#projects"]').click();expect(page.locator('#artifact-list .artifact-row')).to_have_count(1);page.reload();expect(page.locator('#project-title')).to_have_text('HTTP persistence check');expect(page.locator('#artifact-list .artifact-row')).to_have_count(1)
+            # Real HTTP origin, real localStorage, and two explicit JS runs. Fixture is synthetic.
+            page.locator('nav a[href="#notebook"]').click()
+            page.locator('#nb-title').fill('Persistence regression fixture')
+            page.locator('#nb-add button').nth(2).click()
+            source=page.locator('.nb-cell[data-kind="code"] textarea')
+            source.fill('print("baseline: 10")')
+            page.locator('#nb-run-all').click()
+            expect(page.locator('#nb-run-progress')).to_contain_text('1 / 1',timeout=20000)
+            expect(page.locator('#nb-run-all')).to_be_enabled(timeout=20000)
+            source.fill('print("candidate: 20")')
+            page.locator('#nb-run-all').click()
+            expect(page.locator('#nb-run-all')).to_be_enabled(timeout=20000)
+            runs=page.evaluate("JSON.parse(localStorage.getItem('failureatlas.projects.v1')).projects[0].items.filter(a=>a.kind==='notebook-run')")
+            assert len(runs)==2 and runs[0]['data']['entries'][0]['observation']['stdout'].strip()=='candidate: 20'
+            assert runs[1]['data']['entries'][0]['observation']['stdout'].strip()=='baseline: 10'
+            page.reload()
+            expect(page.locator('#nb-run-baseline')).to_be_visible()
+            page.locator('nav a[href="#projects"]').click()
+            for run,expected in [(runs[0],'candidate: 20'),(runs[1],'baseline: 10')]:
+                row=page.locator('#artifact-list .artifact-row').filter(has_text=run['name'])
+                # Same-second names can coincide; open by persisted ID using the history selector.
+                page.locator('nav a[href="#notebook"]').click()
+                page.locator('#nb-inspect-run').select_option(run['id'])
+                expect(page.locator('#nb-run-inspection')).to_contain_text(expected)
+                page.locator('nav a[href="#projects"]').click()
+            page.locator('nav a[href="#notebook"]').click()
+            if page.locator('#nb-run-baseline').input_value()!=runs[1]['id']:
+                page.get_by_text('Swap baseline and candidate',exact=True).click()
+            expect(page.locator('#nb-run-baseline')).to_have_value(runs[1]['id'])
+            expect(page.locator('#nb-run-candidate')).to_have_value(runs[0]['id'])
+            expect(page.locator('.nb-history-metric[data-category="configuration"] strong')).to_have_text('1')
+            with page.expect_download() as dl:
+                page.locator('#nb-export-comparison').click()
+            import json
+            comparison=json.loads(Path(dl.value.path()).read_text())
+            assert comparison['rows'][0]['outputChanged'] is True and comparison['rows'][0]['changes']==['source']
             assert not errors,errors;browser.close();print('PASS: HTTP routes, embedded navigation, persistent draft and projects, actual TS asset fetch')
     finally:
         server.shutdown();server.server_close()
