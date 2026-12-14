@@ -1,0 +1,4 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('../website/boundaries/model.js');
+test('partition accounting and strict signs',()=>{for(const model of ['euler','disk']){const r=M.explore(model,7,1025);assert.equal(Object.values(r.areas).reduce((a,b)=>a+b),r.n**2);assert.ok(r.evaluations<=r.budget);for(const b of r.leaves){if(b.state==='reliable')assert.ok(b.hi<0);if(b.state==='failure')assert.ok(b.lo>0);if(b.state==='unknown')assert.ok(b.lo<=0&&b.hi>=0);}}});
+test('nested budgets reduce unknown area',()=>{for(const model of ['euler','disk']){let last=Infinity;for(const b of [1,5,65,257,1025,4097]){const a=M.explore(model,8,b).areas.unknown;assert.ok(a<=last);last=a;}}});
+test('budget accounting and invalid parameters',()=>{assert.equal(M.explore('disk',8,4).evaluations,1);assert.equal(M.explore('disk',0,1).leaves[0].reason,'depth');assert.throws(()=>M.explore('bad',8,1));assert.throws(()=>M.explore('disk',11,1));});

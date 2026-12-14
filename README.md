@@ -29,6 +29,17 @@ Open `http://localhost:8000/labs/` or use the Discovery labs navigation link. Th
 
 Run `node --test tests/test_labs.cjs` (Node 18+) for six numerical and exact-search tests. Optional `python scripts/labs_browser_smoke.py` checks the actual page offline using Chromium. See [Stage 03 report](docs/stage-03-report.md).
 
+## Certified 2D boundary explorer (Stage 04)
+
+Open `http://localhost:8000/boundaries/` or follow Boundary explorer in the navigation. A budgeted breadth-first quadtree classifies complete boxes using exact integer extrema for two analytic models (Euler stability and a circular test boundary). Unknown boxes remain explicit; reported reliable and failure areas are lower bounds, and their sum with unknown area is the whole domain. Python and JavaScript return identical partitions for tested inputs.
+
+```sh
+python -m failureatlas.boundary2d --model euler --depth 8 --budget 1025
+node --test tests/test_labs.cjs tests/test_boundary2d.cjs
+```
+
+See [Stage 04 report](docs/stage-04-report.md) for derivations, quantitative results, limitations and local browser checks. This is not yet a general black-box certification engine.
+
 ## Search tools
 
 ```sh

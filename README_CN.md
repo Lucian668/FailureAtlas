@@ -39,3 +39,13 @@ python -m failureatlas counterexample --coins 1 3 4 --max-amount 100
 在网站导航中选择“探索实验室”，或访问 `http://localhost:8000/labs/`。新增 Newton 法复平面吸引域、Logistic 分岔与有限时间 Lyapunov 指数，以及支持自定义面额的最小反例工作台。三个实验在浏览器本地实时计算，沿用全站中英文偏好。前两个是新增科学实验，找零工作台是已有 FA-OPT-0002 的扩展；不重复统计实验数量。原 Python 实验协议保持不变。
 
 运行 `node --test tests/test_labs.cjs` 检查计算内核。详见 [Stage 03 验收记录](docs/stage-03-report.md)。
+
+## Stage 04：二维认证失效边界
+
+从首页进入“边界探索”，或访问 `http://localhost:8000/boundaries/`。四叉树按层细化尚未认证的区域，提供欧拉法稳定性与圆形测试边界两个解析模型。使用精确整数极值认证符号严格一致的完整区域，保留未知区域与终止原因。支持中英文切换、评估预算与深度设置、区域检查及 JSON 导出。
+
+```sh
+python -m failureatlas.boundary2d --model euler --depth 8 --budget 1025
+```
+
+详见 [Stage 04 验收报告](docs/stage-04-report.md)。认证结论限于当前两个解析模型，不适用于任意黑箱函数。

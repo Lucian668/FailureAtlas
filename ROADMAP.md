@@ -5,7 +5,8 @@
 - [x] Eight deterministic experiments and Euler 2D grid
 - [x] Interactive catalog, parameter exploration, plots, JSON export
 - [x] CI, weekly checks, deployment workflow, contribution templates
-- [ ] Publish remote GitHub repository and enable Pages
+- [x] Publish remote GitHub repository (Stage 03)
+- [ ] Enable Pages using GitHub Actions
 - [x] Offline Chromium DOM integration check (local fixture; desktop/mobile)
 - [ ] Real HTTP and hosted deployment verification
 
@@ -24,9 +25,15 @@
 - [x] Logistic bifurcation and finite-time Lyapunov estimates.
 - [x] Exact interactive coin counterexample workbench.
 - [x] Bilingual live controls, Node tests and offline Chromium integration.
-- [ ] Two-dimensional adaptive boundary search and Python/JavaScript parity tests.
+- [x] Two-dimensional adaptive boundary search and Python/JavaScript parity tests (Stage 04).
 
-## Stage 04 — plugin SDK and community
+## Stage 04 — certified 2D boundaries
+- [x] Exact dyadic bounds for Euler and circle models; explicit unknown area and termination reason.
+- [x] Bilingual interactive explorer and complete partition JSON export.
+- [x] Analytical area checks, cross-language parity and offline browser checks.
+- [ ] General interval-bound plugin interface and black-box heuristic search (separate evidence grades).
+
+## Stage 05–06 — knowledge graph, plugin SDK and community
 - Versioned plugin API, sandboxed experiment runner, provenance manifests.
 - Graph of shared failure mechanisms; cross-experiment indexing and comparisons.
 - Pilot property-based search, stochastic benchmarks, and experiment review workflow.

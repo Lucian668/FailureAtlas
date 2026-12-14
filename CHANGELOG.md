@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-alpha.4 — certified 2D boundary explorer
+- Exact integer extrema and budgeted quadtree partitioning for Euler and circle boundaries.
+- Bilingual interactive area bounds, inspection, JSON export and shared language preference.
+- Python/JavaScript full-partition parity tests, analytical area checks and browser smoke test.
+- Stage 03 remote CI passed; Pages configuration failed because no Actions-backed site was enabled.
+
 ## 0.1.0-alpha.3 — live discovery labs
 - Add Newton attraction basins and Logistic bifurcation / finite-time Lyapunov labs with browser-side computation.
 - Extend greedy-coin counterexamples to custom denominations and exact bounded search.
