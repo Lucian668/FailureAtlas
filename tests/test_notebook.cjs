@@ -72,3 +72,38 @@ test('cancellation suppresses interrupted result and never starts remaining cell
  const r=await N.runSequence(p,async s=>{seen.push(s.id);ctl.abort();return {status:'ok',stdout:'stale'}},ctl.signal);
  assert.deepEqual(seen,['a']);assert.equal(r.status,'cancelled');assert.equal(r.entries[0].status,'cancelled');assert.equal(r.entries[0].observation,null);assert.equal(r.entries[1].status,'not-run');
 });
+
+const stamp='2026-12-14T00:00:00Z';
+async function savedRun(doc=batchDoc,assets=[asset],shared=true,fn=async s=>({status:'ok',stdout:s.id})){
+ const result=await N.runSequence(N.runPlan(doc,assets,shared),fn);
+ return N.validateRun({...result,startedAt:stamp,finishedAt:stamp});
+}
+test('run archive survives JSON storage reload and preserves two distinct snapshots',async()=>{
+ const a=await savedRun(),b=await savedRun(batchDoc,[asset],true,async s=>({status:'ok',stdout:s.id+' revised'}));
+ let archive=P.create(P.empty(),'p','history',stamp);
+ for(const [id,data] of [['r1',a],['r2',b]])archive=P.add(archive,'p',{id,kind:'notebook-run',name:id,date:stamp,data});
+ let raw=null;const storage={setItem(k,v){raw=v},getItem(){return raw}};
+ P.save(storage,archive);const restored=P.load(storage);
+ assert.equal(restored.projects[0].items.length,2);assert.deepEqual(restored.projects[0].items.find(i=>i.id==='r1').data,a);
+ assert.deepEqual(restored.projects[0].items.find(i=>i.id==='r2').data,b);
+ assert.equal(N.compareRuns(a,b).counts.outcome,3);
+});
+test('shared prefix changes propagate to later cells but independent code is unaffected',async()=>{
+ const a=await savedRun(),doc=structuredClone(batchDoc);doc.cells[0].source='x = 43';
+ const b=await savedRun(doc),r=N.compareRuns(a,b);
+ assert.deepEqual(r.rows[0].changes,['source']);assert.ok(r.rows[1].changes.includes('shared-prefix'));assert.equal(r.rows[2].category,'unchanged');
+ assert.equal(r.rows[1].outputChanged,false);assert.equal(r.verified,false);
+});
+test('failed or cancelled runs cannot claim paired output on unexecuted cells',async()=>{
+ const a=await savedRun(batchDoc,[asset],true,async()=>({status:'runtime',error:'failed'}));
+ const r=N.compareRuns(a,a);assert.equal(r.counts.uncompared,2);assert.equal(r.rows[1].outputChanged,null);
+ const b=structuredClone(a);b.entries[2]={...b.entries[0],id:'c',index:4};assert.throws(()=>N.validateRun(b));
+ const c=structuredClone(a);c.status='completed';assert.throws(()=>N.validateRun(c));
+ const d=structuredClone(a);d.verified=true;assert.throws(()=>N.validateRun(d));
+});
+test('comparison identifies added and removed cells, reversed direction and changed data',async()=>{
+ const a=await savedRun(),d=structuredClone(batchDoc);d.cells.pop();d.cells.push({id:'new',kind:'code',language:'javascript',source:'print(2)',timeout:2000,asset:null});
+ const b=await savedRun(d,[{...asset,data:{...asset.data,text:'x,y\n2,3\n'}}]);const r=N.compareRuns(a,b);
+ assert.equal(r.counts.added,1);assert.equal(r.counts.removed,1);assert.ok(r.rows.find(x=>x.id==='a').changes.includes('input'));
+ assert.equal(N.compareRuns(b,a).rows.find(x=>x.id==='c').category,'added');
+});
