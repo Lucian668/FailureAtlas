@@ -25,21 +25,20 @@ with tempfile.TemporaryDirectory() as tmp:
             page.locator('#nb-title').fill('Persistence regression fixture')
             page.locator('#nb-add button').nth(2).click()
             source=page.locator('.nb-cell[data-kind="code"] textarea')
-            source.fill('print("baseline: 10")')
+            source.fill('print(JSON.stringify({metric:10,label:"baseline"}))')
             page.locator('#nb-run-all').click()
             expect(page.locator('#nb-run-progress')).to_contain_text('1 / 1',timeout=20000)
             expect(page.locator('#nb-run-all')).to_be_enabled(timeout=20000)
-            source.fill('print("candidate: 20")')
+            source.fill('print(JSON.stringify({metric:20,label:"candidate"}))')
             page.locator('#nb-run-all').click()
             expect(page.locator('#nb-run-all')).to_be_enabled(timeout=20000)
             runs=page.evaluate("JSON.parse(localStorage.getItem('failureatlas.projects.v1')).projects[0].items.filter(a=>a.kind==='notebook-run')")
-            assert len(runs)==2 and runs[0]['data']['entries'][0]['observation']['stdout'].strip()=='candidate: 20'
-            assert runs[1]['data']['entries'][0]['observation']['stdout'].strip()=='baseline: 10'
+            assert len(runs)==2 and '"metric":20' in runs[0]['data']['entries'][0]['observation']['stdout']
+            assert '"metric":10' in runs[1]['data']['entries'][0]['observation']['stdout']
             page.reload()
             expect(page.locator('#nb-run-baseline')).to_be_visible()
             page.locator('nav a[href="#projects"]').click()
-            for run,expected in [(runs[0],'candidate: 20'),(runs[1],'baseline: 10')]:
-                row=page.locator('#artifact-list .artifact-row').filter(has_text=run['name'])
+            for run,expected in [(runs[0],'"metric":20'),(runs[1],'"metric":10')]:
                 # Same-second names can coincide; open by persisted ID using the history selector.
                 page.locator('nav a[href="#notebook"]').click()
                 page.locator('#nb-inspect-run').select_option(run['id'])
@@ -56,6 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
             import json
             comparison=json.loads(Path(dl.value.path()).read_text())
             assert comparison['rows'][0]['outputChanged'] is True and comparison['rows'][0]['changes']==['source']
+            assert comparison['rows'][0]['numericPairs']==[{'key':'metric','before':10,'after':20,'delta':10}]
             assert not errors,errors;browser.close();print('PASS: HTTP routes, embedded navigation, persistent draft and projects, actual TS asset fetch')
     finally:
         server.shutdown();server.server_close()
