@@ -59,6 +59,7 @@
 - [x] Shared fixed-horizon scalar decay task, exact stability signs and sampled endpoint accuracy.
 - [x] Pairwise reliability map, explicit cost model, nondominated methods and full JSON export.
 - [x] Bilingual comparison workbench, LaTeX formulas and full-grid Python/JS parity.
+- [x] Graph integration for stability versus finite-horizon accuracy.
 - [ ] General ODE systems, adaptive step solvers, measured cost and out-of-sample selector evaluation.
 
 ## Stage 10 — AI-assisted scientific discovery

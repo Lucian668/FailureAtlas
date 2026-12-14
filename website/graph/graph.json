@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "revision": "2026-12-14-stage08",
-  "source_revision": "f2e7e995621c08cef11165cb2a13751264cf45ae",
+  "revision": "2026-12-14-stage09",
+  "source_revision": "c0466c743a11f55e5240f64003dd1fb55b47a329",
   "nodes": [
     {
       "id": "M-ITER",
@@ -450,6 +450,34 @@
       "evidence": "bounded",
       "href": "../labs/counterexamples/#FA-MAT-0001",
       "source": "failureatlas/counterexamples.py"
+    },
+    {
+      "id": "M-STAB-ACCURACY",
+      "kind": "mechanism",
+      "title": {
+        "en": "Stability versus finite-horizon accuracy",
+        "zh": "稳定性与有限时间精度"
+      },
+      "description": {
+        "en": "A contracting recurrence can remain far from the reference solution at a fixed time. Stability and approximation error are different criteria.",
+        "zh": "收缩递推在固定终止时刻仍可能与精确解相差较大。稳定性与近似误差是不同的判据。"
+      }
+    },
+    {
+      "id": "FA-NUM-0005",
+      "kind": "experiment",
+      "domain": "numerical",
+      "title": {
+        "en": "Fixed-horizon numerical method comparison",
+        "zh": "固定时间的数值方法可靠性比较"
+      },
+      "description": {
+        "en": "Four methods share a scalar decay equation, horizon, discrete parameter grid and endpoint error tolerance.",
+        "zh": "四种方法共享标量衰减方程、终止时刻、离散参数网格及终点误差容限。"
+      },
+      "evidence": "sampled",
+      "href": "../labs/compare/#FA-NUM-0005",
+      "source": "failureatlas/compare.py"
     }
   ],
   "edges": [
@@ -782,6 +810,46 @@
         "zh": "已验证的反例可否定该命题；有界范围内无反例及局部不可约均不构成无范围限制的证明。"
       },
       "evidence_source": "failureatlas/counterexamples.py"
+    },
+    {
+      "source": "FA-NUM-0001",
+      "target": "M-STAB-ACCURACY",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "The exact amplification factor governs asymptotic decay, independently of the finite-time approximation error.",
+        "zh": "精确放大因子决定渐近衰减，而有限时间近似误差是另一项判据。"
+      },
+      "evidence_source": "failureatlas/experiments.py"
+    },
+    {
+      "source": "FA-NUM-0005",
+      "target": "M-STAB-ACCURACY",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Reliability requires both strict stability and a separate endpoint error threshold.",
+        "zh": "可靠性同时要求严格稳定与独立的终点误差阈值。"
+      },
+      "evidence_source": "failureatlas/compare.py"
+    },
+    {
+      "source": "FA-NUM-0005",
+      "target": "M-ITER",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Each numerical method has a rational amplification factor, allowing exact classification of strict stability.",
+        "zh": "各数值方法的放大因子均为有理数，可精确判定严格稳定性。"
+      },
+      "evidence_source": "failureatlas/compare.py"
+    },
+    {
+      "source": "FA-NUM-0005",
+      "target": "E-FINITE",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "Coverage is the fraction of the finite design grid; endpoint error is floating point and cost is assumed.",
+        "zh": "覆盖率为有限设计网格上的比例；终点误差使用浮点计算，成本为假设模型。"
+      },
+      "evidence_source": "failureatlas/compare.py"
     }
   ]
 }

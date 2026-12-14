@@ -4,6 +4,7 @@
 - Fixed-horizon scalar decay benchmark with four numerical methods, exact stability signs and 4096 discrete cases.
 - Pairwise reliability map, case inspection, assumed cost/Pareto comparison and JSON export.
 - Bilingual responsive UI, four additional LaTeX formulas and independent Python/JS tests.
+- Graph integration links stability and accuracy without conflating the two, with pinned evidence.
 
 ## 0.1.0-alpha.8 — finite counterexample discovery
 - Exact graph and matrix predicates, ordered minimum and dense-first local shrinking, explicit finite exhaustion and budget states.

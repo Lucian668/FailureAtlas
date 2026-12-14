@@ -9,7 +9,7 @@ const FailureGraph = (() => {
     const by = new Map(), degree = new Map(), seen = new Set();
     for(const n of g.nodes) {
       if(!n||typeof n.id!=='string'||!/^[A-Z0-9]+(?:-[A-Z0-9]+)+$/.test(n.id)||by.has(n.id)||!kinds.has(n.kind)||!bilingual(n.title)||!bilingual(n.description)) throw Error('Invalid or duplicate node');
-      if(n.kind==='experiment'&&(!/^FA-[A-Z]+-\d{4}$/.test(n.id)||!domains.has(n.domain)||!evidence.has(n.evidence)||typeof n.href!=='string'||!/^\.\.\/(?:index\.html\?experiment=FA-[A-Z]+-\d{4}#lab|labs\/(?:(?:ml|counterexamples)\/)?#FA-[A-Z]+-\d{4})$/.test(n.href)||!n.href.includes(n.id)||typeof n.source!=='string'||! /^(failureatlas|website)\/[\w/.-]+$/.test(n.source)||n.source.includes('..'))) throw Error('Invalid experiment metadata');
+      if(n.kind==='experiment'&&(!/^FA-[A-Z]+-\d{4}$/.test(n.id)||!domains.has(n.domain)||!evidence.has(n.evidence)||typeof n.href!=='string'||!/^\.\.\/(?:index\.html\?experiment=FA-[A-Z]+-\d{4}#lab|labs\/(?:(?:ml|counterexamples|compare)\/)?#FA-[A-Z]+-\d{4})$/.test(n.href)||!n.href.includes(n.id)||typeof n.source!=='string'||! /^(failureatlas|website)\/[\w/.-]+$/.test(n.source)||n.source.includes('..'))) throw Error('Invalid experiment metadata');
       by.set(n.id,n);degree.set(n.id,0);
     }
     for(const e of g.edges){
