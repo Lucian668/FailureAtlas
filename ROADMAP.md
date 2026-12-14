@@ -148,3 +148,8 @@
 - [x] Scatter, grouped Tukey box plots, pairwise correlation, SVG/JSON export.
 - [x] Shared dataset preview, filter, sort, pagination, filtered CSV.
 - [ ] Persistent Python kernel, arbitrary LaTeX, editable derived datasets and cross-chart brushing.
+
+## Stage 21 — shared Python session
+- [x] Explicit opt-in shared Python variables, session status, reset, cancellation and project isolation.
+- [x] Session provenance in notebook snapshots; real Worker transport and simulated runtime tests.
+- [ ] Confirm live Pyodide integration; scientific package loading, dependency execution, variable inspection and arbitrary LaTeX.

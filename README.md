@@ -6,13 +6,17 @@ An open atlas of executable counterexamples, algorithmic failure boundaries, and
 
 [中文说明](README_CN.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
+## Shared Python kernel (Stage 21)
+
+In Research Notebook, enable **Share variables between Python cells**, then explicitly run Python cells in order. The selected dataset is available as `fa_asset_text` and stdin. Reset, project switch, timeout, cancellation and errors discard the session. Snapshots store observations, not variables. Trusted code only; first use downloads Pyodide. Local browser transport tests use a simulated runtime; real Python integration is covered by a separate CI job. [Details](docs/stage-21-report.md).
+
 ## Scientific visualization (Stage 20)
 
 In [Research Notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook), select a shared dataset and create a scientific chart: histogram, scatter, grouped box plot or Pearson correlation matrix. Inspect marks, export SVG and numerical JSON, or preview/filter the dataset and export filtered CSV. [Methods and limits](docs/stage-20-report.md).
 
 ## Research Notebook (Stage 19)
 
-[Open the notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook). Create a sample project or upload a CSV/TSV once and reuse it in code cells, numeric histograms, Data Studio and Prediction correction. Save explicit notebook snapshots containing text, LaTeX sources, code, asset links and recorded outputs; export Markdown. Reviewed formula presets render as MathML. Code cells use fresh isolated workers, not a persistent kernel. For a `discovery` / `fit` / `test` dataset, the diagnostic handoff excludes test rows and maps fit to validation; correction receives the original dataset. [Protocol and validation](docs/stage-19-report.md).
+[Open the notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook). Create a sample project or upload a CSV/TSV once and reuse it in code cells, numeric histograms, Data Studio and Prediction correction. Save explicit notebook snapshots containing text, LaTeX sources, code, asset links and recorded outputs; export Markdown. Reviewed formula presets render as MathML. By default code cells use fresh isolated workers; Stage 21 adds optional shared Python sessions. For a `discovery` / `fit` / `test` dataset, the diagnostic handoff excludes test rows and maps fit to validation; correction receives the original dataset. [Protocol and validation](docs/stage-19-report.md).
 
 ## Statistical reliability audit (Stage 18)
 

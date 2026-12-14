@@ -4,6 +4,10 @@
 
 首版实现 8 个实验、187 个离散参数配置及 400 个二维欧拉稳定性网格点。全部由 Python 标准库计算生成，网站直接读取结果，无服务器计算依赖。初版仅覆盖数值分析、优化和统计三个领域。
 
+## Stage 21：共享 Python 计算内核
+
+在科研 Notebook 中启用“Python 单元共享变量”，按顺序主动运行 Python 单元。所选数据通过 `fa_asset_text` 和标准输入传入。重置、切换项目、超时、取消及错误均销毁会话；快照不保存实时变量。仅运行可信代码。首次运行需下载 Pyodide。本地浏览器测试使用模拟运行时，真实 Python 集成由独立 CI 测试验证。[详情](docs/stage-21-report.md)。
+
 ## 科学可视化（Stage 20）
 
 在[科研 Notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook)内复用数据资产，构建直方图、散点图、分组箱线图与 Pearson 相关性热图；点击图形查看样本证据，导出 SVG 与计算 JSON。数据预览支持搜索、升序排序、分页与筛选 CSV 导出。[方法与限制](docs/stage-20-report.md)。

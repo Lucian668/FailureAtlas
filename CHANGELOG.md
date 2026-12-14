@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-alpha.11 — shared Python session
+
+- Optional notebook-scoped persistent Python worker, explicit reset and cancellation, project isolation and session execution labels.
+- Shared CSV text via stdin and `fa_asset_text`; independent code and judge modes unchanged.
+- Offline session/controller and browser transport tests; real Pyodide integration added to CI.
+
 ## 0.2.0-alpha.10 — scientific charts and dataset inspection
 
 - Notebook scatter, grouped Tukey box plots and pairwise Pearson matrices with row/pair evidence and SVG/JSON exports.
