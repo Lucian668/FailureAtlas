@@ -27,7 +27,7 @@ jobs:
       - run: python scripts/build_directory.py --check
       - run: node --check website/app.js
       - run: node --check website/i18n.js
-      - run: node --test tests/test_labs.cjs tests/test_boundary2d.cjs tests/test_graph.cjs tests/test_ml.cjs tests/test_counterexamples.cjs tests/test_compare.cjs tests/test_research.cjs tests/test_certify.cjs tests/test_judge.cjs tests/test_discovery.cjs tests/test_projects.cjs tests/test_data.cjs
+      - run: node --test tests/test_labs.cjs tests/test_boundary2d.cjs tests/test_graph.cjs tests/test_ml.cjs tests/test_counterexamples.cjs tests/test_compare.cjs tests/test_research.cjs tests/test_certify.cjs tests/test_judge.cjs tests/test_discovery.cjs tests/test_projects.cjs tests/test_data.cjs tests/test_repair.cjs
       - run: node --check website/boundaries/app.js
       - run: node --check website/graph/app.js
       - run: node --check website/labs/ml/app.js
@@ -64,6 +64,7 @@ jobs:
           python scripts/studio_browser_smoke.py
           python scripts/project_browser_smoke.py
           python scripts/data_browser_smoke.py
+          python scripts/repair_browser_smoke.py
           python scripts/studio_http_smoke.py
         env:
           SCREENSHOT_DIR: /tmp/failureatlas-ui

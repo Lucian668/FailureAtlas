@@ -119,3 +119,9 @@
 - [x] Linked data charts, row inspection, CSV evidence, project archival/restore and independent frozen-statistics replay.
 - [ ] Real benchmark datasets, grouped and temporal automatic partitioning, multiple-testing control and richer model diagnostics.
 - [ ] Unify project model assets, targeted repair and untouched final holdout comparisons.
+
+## Stage 16 — certified repair
+- [x] Weighted minimum intervention with locked variables and explicit safety margin.
+- [x] Exact continuous cost bounds and feasible grid witness, including unresolved and certified infeasible states.
+- [x] Native Studio workflow, project archive, import from Certificate Studio and independent replay.
+- [ ] Black-box repair, data-driven corrections with a truly untouched final test split, shared project datasets.

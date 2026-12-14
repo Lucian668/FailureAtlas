@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0-alpha.6 — certified minimum-cost repair
+- Native quadratic repair workbench with protected variables, exact weighted L1 cost bounds, feasible witnesses and explicit unresolved/infeasible distinctions.
+- Gradient-based cost tightening, deterministic best-first branch-and-bound, model/evidence import, linked slice and convergence views, LaTeX export and replayable project assets.
+- Independent Python parity and analytic test cases; no claim of general nonlinear optimization or real-world safety.
+
 ## 0.2.0-alpha.5 — prediction-error Data Studio
 - Native CSV/TSV diagnosis, column mapping, missing outcome counts, discovery/validation partitions, bounded one- and two-condition failure subgroup search.
 - Linked scatter, subgroup/complement MAE, ranked frozen rules, worst-row inspection, safe CSV exports and project evidence restore.

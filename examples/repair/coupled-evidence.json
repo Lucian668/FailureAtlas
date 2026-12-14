@@ -1,0 +1,101 @@
+{
+  "schema": "fa-repair-1",
+  "proposal": {
+    "model": {
+      "dimension": 3,
+      "depth": 7,
+      "budget": 4097,
+      "terms": [
+        [
+          4,
+          0,
+          0
+        ],
+        [
+          4,
+          1,
+          1
+        ],
+        [
+          -7,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          -1
+        ],
+        [
+          -1,
+          -1,
+          -1
+        ]
+      ]
+    },
+    "point": [
+      96,
+      32,
+      96
+    ],
+    "weights": [
+      1,
+      2,
+      3
+    ],
+    "locked": [
+      false,
+      false,
+      false
+    ],
+    "margin": 2
+  },
+  "grid": 128,
+  "scale": 65536,
+  "threshold": -8192,
+  "initial": 110592,
+  "lower": 193,
+  "upper": 194,
+  "witness": [
+    40,
+    32,
+    50
+  ],
+  "witnessValue": -8192,
+  "boxes": 527,
+  "probes": 955,
+  "pruned": 218,
+  "status": "bounded",
+  "history": [
+    [
+      1,
+      29,
+      null
+    ],
+    [
+      127,
+      156,
+      216
+    ],
+    [
+      255,
+      189,
+      206
+    ],
+    [
+      383,
+      193,
+      194
+    ],
+    [
+      511,
+      193,
+      194
+    ],
+    [
+      527,
+      193,
+      194
+    ]
+  ]
+}

@@ -6,6 +6,14 @@ An open atlas of executable counterexamples, algorithmic failure boundaries, and
 
 [中文说明](README_CN.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)
 
+## Repair Studio (Stage 16)
+
+[Open certified repair](https://lucian668.github.io/FailureAtlas/studio/#repair). Define or import a sparse quadratic margin, assign intervention weights, lock variables, and choose a required margin. Exact dyadic branch-and-bound reports a continuous lower cost bound and a feasible upper witness, with explicit unresolved/infeasible distinctions. Linked slice, convergence and intervention plan; export LaTeX and replayable JSON or archive in a project. See [Stage 16 report](docs/stage-16-report.md).
+
+```sh
+python -m failureatlas.repair --verify examples/repair/coupled-evidence.json
+```
+
 ## Data Studio (Stage 15)
 
 [Open model diagnostics](https://lucian668.github.io/FailureAtlas/studio/#data). Import your own CSV/TSV of ground truth, predictions and explanatory variables. Search high-error subgroups on discovery rows only, evaluate frozen rules on validation rows, inspect linked charts and samples, export evidence and restore it from a local research project. Explicit `discovery`/`validation` split columns are recommended for grouped or temporal data. The synthetic demo is not a real-world model benchmark. Results are descriptive, not causal or significance tests. See [Stage 15 report](docs/stage-15-report.md).
