@@ -107,3 +107,8 @@ test('comparison identifies added and removed cells, reversed direction and chan
  assert.equal(r.counts.added,1);assert.equal(r.counts.removed,1);assert.ok(r.rows.find(x=>x.id==='a').changes.includes('input'));
  assert.equal(N.compareRuns(b,a).rows.find(x=>x.id==='c').category,'added');
 });
+
+test('numeric comparison pairs finite named JSON fields, ignores text and nested fields',()=>{
+ const r=N.numericPairs('{"raw_gap_pp":30.89,"common_weight_gap_pp":23.05,"method":"A","nested":{"x":1}}','{"raw_gap_pp":28.19,"common_weight_gap_pp":24.79,"method":"B","nested":{"x":2}}');
+ assert.deepEqual(r.map(x=>x.key),['common_weight_gap_pp','raw_gap_pp']);assert.ok(Math.abs(r[0].delta-1.74)<1e-10);assert.ok(Math.abs(r[1].delta+2.7)<1e-10);assert.deepEqual(N.numericPairs('not JSON','{}'),[]);assert.deepEqual(N.numericPairs('{"x":1e309}','{"x":1}'),[]);
+});
