@@ -4,6 +4,10 @@
 
 首版实现 8 个实验、187 个离散参数配置及 400 个二维欧拉稳定性网格点。全部由 Python 标准库计算生成，网站直接读取结果，无服务器计算依赖。初版仅覆盖数值分析、优化和统计三个领域。
 
+## 科学可视化（Stage 20）
+
+在[科研 Notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook)内复用数据资产，构建直方图、散点图、分组箱线图与 Pearson 相关性热图；点击图形查看样本证据，导出 SVG 与计算 JSON。数据预览支持搜索、升序排序、分页与筛选 CSV 导出。[方法与限制](docs/stage-20-report.md)。
+
 ## 科研 Notebook（Stage 19）
 
 [打开 Notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook)。创建示例项目或一次上传 CSV/TSV，复用于代码单元、数值分布图、数据诊断及预测修复。显式保存含文字、LaTeX 源码、代码、资产引用及运行记录的快照，支持 Markdown 导出。已审核公式模板可渲染为 MathML；每个代码单元在独立 Worker 中运行，不共享内核状态。三分区数据进入诊断时排除最终测试，拟合集映射为验证集；预测修复接收原始数据。[开发协议与验收](docs/stage-19-report.md)。

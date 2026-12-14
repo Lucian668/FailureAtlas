@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-alpha.10 — scientific charts and dataset inspection
+
+- Notebook scatter, grouped Tukey box plots and pairwise Pearson matrices with row/pair evidence and SVG/JSON exports.
+- Read-only shared-asset inspection, filtering, sorting, pagination and spreadsheet-safe filtered CSV export.
+- Backward-compatible chart snapshots, chart-specific unit tests and local/public browser smoke coverage.
+
 ## 0.2.0-alpha.9 — project research notebook
 
 - Project-owned CSV/TSV assets, notebook text/LaTeX/code/chart/evidence cells, explicit snapshot and Markdown export.

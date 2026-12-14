@@ -143,3 +143,8 @@
 - [x] Three-way diagnostic handoff that excludes final test, and direct correction handoff.
 - [ ] Persistent notebook kernel and general LaTeX renderer.
 - [ ] Large-file storage, model assets shared across all tools, report provenance and chart component library.
+
+## Stage 20 — scientific chart components and asset inspection
+- [x] Scatter, grouped Tukey box plots, pairwise correlation, SVG/JSON export.
+- [x] Shared dataset preview, filter, sort, pagination, filtered CSV.
+- [ ] Persistent Python kernel, arbitrary LaTeX, editable derived datasets and cross-chart brushing.
