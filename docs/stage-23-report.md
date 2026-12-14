@@ -1,0 +1,9 @@
+# Stage 23 — sequential Notebook experiments
+
+The Notebook includes Run all code cells, Stop run, and Export run record. A run preflights every code cell, freezes exact source, stdin, language, timeout, asset ID and execution mode, resets the shared Python kernel and clears prior cell observations. Non-code cells are not executed. Python cells share a fresh kernel only if shared mode was explicitly enabled; JS/TS and independent Python use the existing isolated runner. Execution follows document order and stops on the first non-OK status. Cancellation suppresses the interrupted result and later cells remain not-run.
+
+The latest run record has schema fa-notebook-run-1, with the frozen plan, timestamps, overall status, per-step outcomes, bounded stdout/stderr, and explicit verified:false. Export contains the actual dataset input text; review it before sharing. The snapshot is historical even after subsequent cell edits. It is retained in the in-memory project draft only, replaced by the next run, and not restored on reload; export it before starting a new experiment. No automatic execution of imported files is introduced.
+
+This is a sequential runner, not dependency inference or an environment lockfile. Random seeds, package installation, external state and mathematical validity are not automatically controlled. Running the same plan does not guarantee deterministic outputs. A failed or cancelled run resets the kernel. The existing trusted-code-only sandbox limitations apply.
+
+Four Node cases cover preflight, immutable inputs, order, failure and cancellation. The simulated-Pyodide Chromium smoke test additionally checks fresh run-all, downloaded JSON, first-error stop and cancellation. Stage 22 CI and main deployment passed. Stage 23 tests have been added but not locally run because github.com cannot be resolved from the editing container; CI must pass before merge.

@@ -40,3 +40,35 @@ test('markdown export retains other cells when a chart is incomplete or missing'
  assert.match(N.markdown(n,[asset]),/x\^2/);
  assert.match(N.markdown(n,[]),/Chart unavailable: dataset missing/);
 });
+
+const batchDoc={schema:'fa-notebook-1',title:'Pipeline',cells:[
+ {id:'a',kind:'code',source:'x = 42',language:'python',timeout:2000,asset:'d1'},
+ {id:'note',kind:'text',source:'Intervening note'},
+ {id:'b',kind:'code',source:'print(x)',language:'python',timeout:2000,asset:null},
+ {id:'c',kind:'code',source:'print(1)',language:'javascript',timeout:2000,asset:null}]};
+test('run plan freezes exact code and input, skips non-code and preserves order',()=>{
+ const d=structuredClone(batchDoc),a=structuredClone(asset),p=N.runPlan(d,[a],true);
+ d.cells[0].source='changed';a.data.text='changed';
+ assert.deepEqual(p.steps.map(s=>[s.id,s.index,s.execution]),[['a',1,'shared-python'],['b',3,'shared-python'],['c',4,'independent']]);
+ assert.equal(p.steps[0].source,'x = 42');assert.equal(p.steps[0].input,asset.data.text);
+ assert.equal(p.steps[1].input,'');assert.equal(N.runPlan(batchDoc,[asset],false).steps[0].execution,'independent');
+ assert.throws(()=>N.runPlan(batchDoc,[],true));assert.throws(()=>N.runPlan({...batchDoc,cells:[]},[]));
+ assert.throws(()=>N.runPlan(batchDoc,[{...asset,data:{...asset.data,text:'x'.repeat(65537)}}],true));
+});
+test('sequential execution records all successful observations and snapshots progress',async()=>{
+ const p=N.runPlan(batchDoc,[asset],true),seen=[],progress=[];
+ const r=await N.runSequence(p,async s=>{seen.push(s.id);return {status:'ok',stdout:s.id,duration:1}},undefined,entries=>progress.push(entries));
+ assert.deepEqual(seen,['a','b','c']);assert.equal(r.status,'completed');assert.equal(r.verified,false);
+ assert.deepEqual(r.entries.map(x=>x.observation.stdout),seen);assert.equal(progress[0][0].status,'running');
+ assert.equal(r.entries[0].observation.execution,'shared-python');assert.equal(r.entries[2].observation.execution,undefined);
+});
+test('first failure stops later cells, thrown runner errors become recorded failure',async()=>{
+ const p=N.runPlan(batchDoc,[asset],true),seen=[];
+ const r=await N.runSequence(p,async s=>{seen.push(s.id);if(s.id==='b')throw Error('broken');return {status:'ok'}});
+ assert.deepEqual(seen,['a','b']);assert.equal(r.status,'failed');assert.equal(r.entries[1].observation.error,'broken');assert.equal(r.entries[2].status,'not-run');
+});
+test('cancellation suppresses interrupted result and never starts remaining cells',async()=>{
+ const p=N.runPlan(batchDoc,[asset],true),ctl=new AbortController(),seen=[];
+ const r=await N.runSequence(p,async s=>{seen.push(s.id);ctl.abort();return {status:'ok',stdout:'stale'}},ctl.signal);
+ assert.deepEqual(seen,['a']);assert.equal(r.status,'cancelled');assert.equal(r.entries[0].status,'cancelled');assert.equal(r.entries[0].observation,null);assert.equal(r.entries[1].status,'not-run');
+});
