@@ -52,6 +52,7 @@
 ## Stage 08 — general counterexample discovery
 - [x] Three curated exact predicates, finite graph and matrix enumeration, deterministic minimum certificates.
 - [x] Budgeted local graph deletion / matrix entry zeroing, replayable JSON, bilingual interactive workbench.
+- [x] Graph integration with two distinct mechanisms and pinned sources.
 - [ ] External predicate registration, property-based sampling, SMT integration and symmetry reduction.
 
 ## Stage 09 — reliability comparison

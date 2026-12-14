@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "revision": "2026-12-14-stage07",
-  "source_revision": "c67d219dbc26f8861c235fbe97d04c7aad97d4a9",
+  "revision": "2026-12-14-stage08",
+  "source_revision": "f2e7e995621c08cef11165cb2a13751264cf45ae",
   "nodes": [
     {
       "id": "M-ITER",
@@ -378,6 +378,78 @@
       "evidence": "exact",
       "href": "../labs/ml/#FA-ML-0003",
       "source": "failureatlas/ml.py"
+    },
+    {
+      "id": "M-LOCAL-GLOBAL",
+      "kind": "mechanism",
+      "title": {
+        "en": "Local constraints versus global structure",
+        "zh": "局部条件与整体结构"
+      },
+      "description": {
+        "en": "Degree constraints alone do not enforce connectivity or the existence of a spanning cycle.",
+        "zh": "局部度数条件不足以保证连通性或存在遍历所有顶点的圈。"
+      }
+    },
+    {
+      "id": "M-NONCOMMUTE",
+      "kind": "mechanism",
+      "title": {
+        "en": "Noncommutative composition",
+        "zh": "非交换复合"
+      },
+      "description": {
+        "en": "The order of linear maps changes which images are annihilated; a vanishing composition need not vanish when reversed.",
+        "zh": "线性映射的复合次序决定哪些像被消去；一个复合为零不保证逆序复合也为零。"
+      }
+    },
+    {
+      "id": "FA-GRA-0001",
+      "kind": "experiment",
+      "title": {
+        "en": "Minimum degree versus connectivity",
+        "zh": "最小度与连通性"
+      },
+      "description": {
+        "en": "Two disjoint triangles satisfy minimum degree two but are disconnected.",
+        "zh": "两个互不相交的三角形最小度为二，但不连通。"
+      },
+      "domain": "graph-theory",
+      "evidence": "bounded",
+      "href": "../labs/counterexamples/#FA-GRA-0001",
+      "source": "failureatlas/counterexamples.py"
+    },
+    {
+      "id": "FA-GRA-0002",
+      "kind": "experiment",
+      "title": {
+        "en": "Eulerian versus Hamiltonian graphs",
+        "zh": "欧拉图与 Hamilton 圈"
+      },
+      "description": {
+        "en": "Two triangles sharing a vertex form a connected even-degree graph without a Hamilton cycle.",
+        "zh": "两个共享一个顶点的三角形构成连通偶度图，却不含 Hamilton 圈。"
+      },
+      "domain": "graph-theory",
+      "evidence": "bounded",
+      "href": "../labs/counterexamples/#FA-GRA-0002",
+      "source": "failureatlas/counterexamples.py"
+    },
+    {
+      "id": "FA-MAT-0001",
+      "kind": "experiment",
+      "title": {
+        "en": "Reversing a zero matrix product",
+        "zh": "矩阵零乘积的逆序"
+      },
+      "description": {
+        "en": "Exact integer matrix search finds AB=0 but BA≠0 and reduces dense witnesses.",
+        "zh": "整数矩阵精确搜索得到 AB=0 而 BA≠0 的反例，并可简化稠密反例。"
+      },
+      "domain": "linear-algebra",
+      "evidence": "bounded",
+      "href": "../labs/counterexamples/#FA-MAT-0001",
+      "source": "failureatlas/counterexamples.py"
     }
   ],
   "edges": [
@@ -650,6 +722,66 @@
         "zh": "分组真实概率由模型设定，温度修正并非从独立校准集估计。"
       },
       "evidence_source": "failureatlas/ml.py"
+    },
+    {
+      "source": "FA-GRA-0001",
+      "target": "M-LOCAL-GLOBAL",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Reachability is not determined by each vertex having at least two neighbors.",
+        "zh": "每个顶点至少有两个邻点，并不能保证任意顶点间可达。"
+      },
+      "evidence_source": "failureatlas/counterexamples.py"
+    },
+    {
+      "source": "FA-GRA-0001",
+      "target": "E-FINITE",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "A verified witness refutes the implication; bounded absence and local irreducibility are not unrestricted proofs.",
+        "zh": "已验证的反例可否定该命题；有界范围内无反例及局部不可约均不构成无范围限制的证明。"
+      },
+      "evidence_source": "failureatlas/counterexamples.py"
+    },
+    {
+      "source": "FA-GRA-0002",
+      "target": "M-LOCAL-GLOBAL",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Even degrees guarantee an Euler circuit under connectivity, but a cut vertex obstructs a Hamilton cycle.",
+        "zh": "连通与偶度条件保证欧拉回路，但割点阻碍 Hamilton 圈。"
+      },
+      "evidence_source": "failureatlas/counterexamples.py"
+    },
+    {
+      "source": "FA-GRA-0002",
+      "target": "E-FINITE",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "A verified witness refutes the implication; bounded absence and local irreducibility are not unrestricted proofs.",
+        "zh": "已验证的反例可否定该命题；有界范围内无反例及局部不可约均不构成无范围限制的证明。"
+      },
+      "evidence_source": "failureatlas/counterexamples.py"
+    },
+    {
+      "source": "FA-MAT-0001",
+      "target": "M-NONCOMMUTE",
+      "relation": "illustrates",
+      "rationale": {
+        "en": "Exact multiplication demonstrates that the image of B can lie in the kernel of A while the image of A does not lie in the kernel of B.",
+        "zh": "精确乘法说明 B 的像可包含于 A 的核中，而 A 的像不必包含于 B 的核中。"
+      },
+      "evidence_source": "failureatlas/counterexamples.py"
+    },
+    {
+      "source": "FA-MAT-0001",
+      "target": "E-FINITE",
+      "relation": "limited_by",
+      "rationale": {
+        "en": "A verified witness refutes the implication; bounded absence and local irreducibility are not unrestricted proofs.",
+        "zh": "已验证的反例可否定该命题；有界范围内无反例及局部不可约均不构成无范围限制的证明。"
+      },
+      "evidence_source": "failureatlas/counterexamples.py"
     }
   ]
 }

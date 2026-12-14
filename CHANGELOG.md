@@ -3,6 +3,7 @@
 ## 0.1.0-alpha.8 — finite counterexample discovery
 - Exact graph and matrix predicates, ordered minimum and dense-first local shrinking, explicit finite exhaustion and budget states.
 - Bilingual laboratory with graph / matrix visualization, four LaTeX formulas, JSON evidence and CLI replay.
+- Add three experiment nodes, two mechanisms and six evidence-linked edges; graph layout adapts to degree.
 - Stage 07 remote CI and Pages deployment passed.
 
 ## 0.1.0-alpha.7 — machine learning robustness
