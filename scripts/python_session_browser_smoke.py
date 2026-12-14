@@ -29,6 +29,33 @@ with sync_playwright() as p:
         c.get_by_text('运行单元',exact=True).click()
         expect(c.locator('pre').first).to_be_visible(timeout=12000)
     expect(page.locator('#nb-audit [data-state="observed"] strong')).to_have_text('2')
+    # A fresh batch must reproduce the same two observations without relying on existing globals.
+    page.locator('#nb-run-all').click()
+    expect(page.locator('#nb-run-progress')).to_contain_text('2 / 2 · 已完成',timeout=20000)
+    expect(page.locator('#nb-kernel-count')).to_contain_text('2')
+    expect(page.locator('.nb-cell[data-kind="code"]').last.locator('pre')).to_have_text('42\n')
+    expect(page.locator('#nb-export-run')).to_be_enabled()
+    with page.expect_download() as downloaded:
+        page.locator('#nb-export-run').click()
+    import json
+    record=json.loads(downloaded.value.path().read_text())
+    assert record['schema']=='fa-notebook-run-1' and record['status']=='completed'
+    assert [s['source'] for s in record['plan']['steps']]==['x = 42','print(x)']
+    assert record['entries'][1]['observation']['stdout']=='42\n' and not record['verified']
+    first.locator('textarea').fill('unsupported')
+    page.locator('#nb-run-all').click()
+    expect(page.locator('#nb-run-progress')).to_contain_text('0 / 2 · 遇错停止',timeout=20000)
+    expect(page.locator('#nb-pipeline [data-status="not-run"]')).to_have_count(1)
+    expect(page.locator('.nb-cell[data-kind="code"]').last.locator('pre')).to_have_count(0)
+    first.locator('textarea').fill('while True: pass')
+    page.locator('#nb-run-all').click()
+    expect(page.locator('#nb-kernel-state')).to_have_text('正在计算…',timeout=12000)
+    page.locator('#nb-stop-all').click()
+    expect(page.locator('#nb-run-progress')).to_contain_text('0 / 2 · 已取消',timeout=12000)
+    expect(page.locator('#nb-pipeline [data-status="cancelled"]')).to_have_count(1)
+    first.locator('textarea').fill('x = 42')
+    page.locator('#nb-run-all').click()
+    expect(page.locator('#nb-run-progress')).to_contain_text('2 / 2 · 已完成',timeout=20000)
     # Snapshot stores observations, not the live environment.
     page.locator('#nb-title').fill('会话控制测试（模拟运行时）');page.locator('#nb-save').click();page.locator('#nb-kernel-reset').click();expect(page.locator('#nb-kernel-count')).to_contain_text('0');page.locator('.nb-cell[data-kind="code"]').last.get_by_text('运行单元',exact=True).click();expect(page.locator('.nb-cell[data-kind="code"]').last.locator('pre')).to_contain_text('NameError: x',timeout=12000)
     expect(page.locator('#nb-kernel-state')).to_have_text('尚未启动')
