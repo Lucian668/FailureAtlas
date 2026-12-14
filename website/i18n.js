@@ -1,6 +1,7 @@
 'use strict';
 // Canonical English strings remain stable; translations do not change experiment data.
 const ZH = {
+'Reference experiments':'参考实现实验','Open research workspace':'进入科研工作空间',
 "Overview":"概览",
 "Discovery labs":"实时实验",
 "Mechanism graph":"失效机制图谱",

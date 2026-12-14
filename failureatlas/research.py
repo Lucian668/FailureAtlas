@@ -5,11 +5,12 @@ No generated code, dynamic imports, network, or automatic publication.
 import argparse
 import json
 from pathlib import Path
-from . import boundary2d, compare, counterexamples
+from . import boundary2d, boundarynd, compare, counterexamples
 
 SCHEMA = 'fa-research-proposal-1'
 REPORT = 'fa-research-report-1'
 DEFAULTS = {
+    'highdim-budget': {'settings': {'model': 'sphere', 'dimension': 4, 'depth': 5}, 'values': [65,257,1025,4097]},
     'boundary-budget': {'settings': {'model': 'euler', 'depth': 8}, 'values': [65, 257, 1025, 4097]},
     'counterexample-budget': {'settings': {'claim': 'degree-connected', 'max_n': 6, 'mode': 'minimum'}, 'values': [100, 1000, 4000, 10000]},
     'comparison-tolerance': {'settings': {'a': 'euler', 'b': 'rk4', 'solve_cost': 4}, 'values': [1000, 10000, 50000, 100000]},
@@ -34,7 +35,9 @@ def validate(p):
         raise ValueError('Unexpected settings')
     if not isinstance(v, list) or not 2 <= len(v) <= 5 or not all(integer(x, 1, 1000000) for x in v) or any(a >= b for a, b in zip(v, v[1:])):
         raise ValueError('Use 2–5 strictly increasing positive integers')
-    if t == 'boundary-budget':
+    if t == 'highdim-budget':
+        ok = s['model'] in ('sphere','plane') and integer(s['dimension'],2,8) and integer(s['depth'],1,6) and v[-1] <= 4097
+    elif t == 'boundary-budget':
         ok = s['model'] in ('euler', 'disk') and integer(s['depth'], 0, 10) and v[-1] <= 4097
     elif t == 'counterexample-budget':
         ok = s['claim'] in counterexamples.CLAIMS and integer(s['max_n'], 1, 2 if s['claim'] == 'zero-product' else 6) and s['mode'] in ('minimum', 'shrink') and v[-1] <= 10000
@@ -57,7 +60,15 @@ def run(p):
     p = json.loads(json.dumps(validate(p), allow_nan=False))
     t, s, values = p['template'], p['settings'], p['values']
     runs, checks = [], []
-    if t == 'boundary-budget':
+    if t == 'highdim-budget':
+        for value in values:
+            r = boundarynd.explore(s['model'],s['dimension'],s['depth'],value)
+            runs.append({'value':value, **r})
+        checks = [check('budget', all(r['evaluations'] <= r['value'] for r in runs)),
+                  check('partition', all(sum(r['areas'].values()) == r['denominator'] for r in runs)),
+                  check('nested-certification', all(nondecreasing([r['areas'][k] for r in runs]) for k in ('reliable','failure')))]
+        scope = 'exact-dyadic-highdim-polynomials'
+    elif t == 'boundary-budget':
         for value in values:
             r = boundary2d.explore(s['model'], depth=s['depth'], budget=value)
             runs.append({'value': value, 'evaluations': r['evaluations'], 'denominator': r['n']**2, 'areas': r['areas']})

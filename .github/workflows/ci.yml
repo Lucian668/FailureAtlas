@@ -24,6 +24,7 @@ jobs:
       - run: python -m failureatlas verify --output /tmp/atlas.json
       - run: python -m pip install jsonschema
       - run: python scripts/check_schema.py
+      - run: python scripts/build_directory.py --check
       - run: node --check website/app.js
       - run: node --check website/i18n.js
       - run: node --test tests/test_labs.cjs tests/test_boundary2d.cjs tests/test_graph.cjs tests/test_ml.cjs tests/test_counterexamples.cjs tests/test_compare.cjs tests/test_research.cjs

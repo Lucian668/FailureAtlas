@@ -141,3 +141,17 @@ python -m failureatlas.research --verify research-report.json
 ```
 
 See [research protocol](docs/research-protocol.md), [proposal schema](schemas/research-proposal.schema.json) and [Stage 10 report](docs/stage-10-report.md).
+
+## Stage 11 — interactive research and unified experiment directory
+
+The home page indexes all 17 reviewed experiment nodes from the mechanism graph, including live labs. Search both languages and linked mechanisms, filter by domain or evidence type, and follow the direct experiment link. Press `/` to focus search. The research workspace now offers a visual parameter editor, quick presets, advanced JSON editing, JSON import, category/log axes, point selection, legend toggles, CSV export and saved-study comparison. Comparisons replay proposals with matching template and sweep; they are not uploaded or approved automatically.
+
+A fourth template `highdim-budget` certifies sign regions for two monotone polynomials on `[0,1]^d` (2–8 dimensions), with exact dyadic volumes and budget-limited longest-axis bisection. The interactive 2D section fixes the other coordinates and does not estimate the full volume.
+
+```sh
+python -m failureatlas.research --template highdim-budget > study.json
+python -m failureatlas.research --verify study.json
+python scripts/build_directory.py --check
+```
+
+See [Stage 11 report](docs/stage-11-report.md) for mathematical bounds, limitations and validation.

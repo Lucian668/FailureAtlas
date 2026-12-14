@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0-alpha.1 — unified discovery and interactive research
+- Generate a complete bilingual experiment directory from the reviewed graph; search titles, mechanisms and descriptions; filter domain and evidence; direct workspace links and keyboard shortcut.
+- Replace JSON-first research with validated visual settings, presets, file import, point and table selection, logarithmic/category axes, series toggles, CSV export and replayable journal comparison.
+- Add a fourth research template, exact high-dimensional box certification for sphere/hyperplane on the unit cube (2–8 dimensions), and an interactive exact 2D section; preserve unknown volume and the prior report contract.
+- Two new LaTeX formulas; independent Python/JS parity, analytic volume bounds, directory consistency and expanded UI tests. Stage 10 remote CI and Pages passed.
+
 ## 0.1.0-alpha.10 — bounded research studio
 - Add three controlled research templates, schema validation, budget/coverage invariants and Python replay of browser evidence.
 - Bilingual workbench, local proposal journal, existing LaTeX formula reuse and a manual research issue template.

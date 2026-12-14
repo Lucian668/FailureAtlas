@@ -20,6 +20,14 @@ with sync_playwright() as p:
     assert page.locator('#phase-chart rect').count()==400
     assert page.locator('#mechanism-formula math').count()==1
     assert page.locator('.entry-card').count()==4
+    assert page.locator('#directory-count').inner_text()=='17 of 17 experiments'
+    page.locator('#directory-query').fill('calibration');assert page.locator('.directory-item').count()==1
+    assert 'labs/ml/' in page.locator('.directory-item').get_attribute('href')
+    page.locator('#directory-query').fill('');page.locator('#directory-domain').select_option('graph-theory');assert page.locator('.directory-item').count()==2
+    page.locator('#directory-domain').select_option('');page.locator('#directory-evidence').select_option('bounded');assert int(page.locator('#directory-count').inner_text().split()[0])>=3
+    page.locator('#directory-evidence').select_option('');page.locator('#directory-more').click();assert page.locator('.directory-item').count()==12
+    page.locator('#directory-query').fill('不相关的测试词');assert page.locator('.directory-item').count()==0
+    page.locator('#directory-query').fill('');page.locator('#directory-query').blur();page.keyboard.press('/');assert page.locator('#directory-query').evaluate('e=>document.activeElement===e')
     assert page.locator('.site-header nav a').count()==5
     assert page.locator('.hero-graphic math').evaluate('e => e.getBoundingClientRect().width > 2*e.getBoundingClientRect().height')
     assert page.locator('#mechanism-formula math').evaluate('e => getComputedStyle(e).display.includes("math")')
@@ -28,6 +36,7 @@ with sync_playwright() as p:
     assert page.locator('#status').text_content()=='failure'
     assert page.locator('#param-value').inner_text()=='1.2'
     page.locator('#language').select_option('zh')
+    page.locator('#directory-query').fill('置信度');assert page.locator('.directory-item').count()==1;page.locator('#directory-query').fill('')
     assert page.locator('html').get_attribute('lang')=='zh-CN'
     assert page.locator('#status').inner_text()=='失效'
     assert page.locator('#param-value').inner_text()=='1.2'

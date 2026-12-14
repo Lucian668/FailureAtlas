@@ -20,4 +20,4 @@ research=json.loads((root/'schemas/research-proposal.schema.json').read_text())
 Draft202012Validator.check_schema(research)
 for template in DEFAULTS:
     p=proposal(template); Draft202012Validator(research).validate(p); validate(p)
-print('Validated all three research proposal templates.')
+print(f'Validated all {len(DEFAULTS)} research proposal templates.')

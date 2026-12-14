@@ -68,6 +68,13 @@
 - [x] No execution of untrusted generated code, no automatic publication.
 - [ ] Model API integration, external proposal generation evaluation and actual reviewer/PR orchestration.
 
+## Stage 11 / v0.2.0-alpha.1 — interactive research and high-dimensional certification
+- [x] Unified bilingual experiment directory with domain/evidence filters, deep links and keyboard search.
+- [x] Visual research editor, presets, file import, study comparison, chart selection, CSV export and journal management.
+- [x] Exact dyadic longest-axis bisection for two monotone polynomial models, dimension 2–8; certified volume bounds and separate 2D sections.
+- [ ] General validated Lipschitz / interval extension API, priority strategies and higher-dimensional benchmarks.
+- [ ] Cross-browser hosted verification and larger, named durable study collections.
+
 ## v0.2 — research platform cycle
 - Freeze protocol versions and expand the trusted plugin catalog.
 - Generalize boundary certification, add graph symmetry reduction and real-data ML benchmarks with frozen splits.
