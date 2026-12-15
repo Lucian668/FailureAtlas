@@ -121,3 +121,31 @@ test('cockpit flags dangling notebook references and reports archived run outcom
  let a=P.add(make(),'p1',{id:'n1',date,name:'Missing',kind:'notebook',data:notebook});a=P.add(a,'p1',{id:'run1',date,name:'Run',kind:'notebook-run',data:r});
  const c=P.cockpit(a.projects[0]);assert.deepEqual(c.missing,[{notebookId:'n1',cellId:'c1',assetId:'missing'}]);assert.equal(c.runs[0].ok,1);assert.equal(c.runs[0].total,1);assert.equal(c.runs[0].status,'completed');
 });
+
+test('graph preserves explicit review links without attributing evidence to competing hypotheses',()=>{
+ let a=P.add(ledger(),'p1',decisionItem);a=P.add(a,'p1',{...evidenceItem,id:'unrelated',name:'Unrelated asset'});const p=a.projects[0],before=JSON.stringify(p),g=P.evidenceGraph(p);
+ assert.equal(g.nodes.length,7);assert.equal(g.edges.length,7);assert.equal(g.hiddenAssets,1);
+ assert.equal(g.nodes.find(n=>n.id==='criterion:protocol-1:1').status,'unknown');
+ assert.equal(g.edges.filter(e=>e.relation==='cited-evidence').length,1);
+ assert.equal(g.edges.filter(e=>e.from==='asset:evidence-1'&&e.to.startsWith('hypothesis:')).length,0);
+ const t=P.graphTrace(g,'asset:evidence-1');assert.deepEqual(t.descendants,['criterion:protocol-1:0','asset:decision-1']);
+ assert.deepEqual(t.ancestors,[]);assert.equal(P.evidenceGraph(p,null,null,'all').hiddenAssets,0);
+ assert.equal(JSON.stringify(p),before);
+});
+test('graph selects historical decisions and distinguishes unassessed from unknown',()=>{
+ const a=ledger(),g=P.evidenceGraph(a.projects[0]);assert.equal(g.decisionId,null);assert.equal(g.nodes.filter(n=>n.status==='unassessed').length,2);assert.equal(g.edges.filter(e=>e.relation==='cited-evidence').length,0);
+ let b=P.add(a,'p1',decisionItem);b=P.add(b,'p1',{...decisionItem,id:'decision-2',data:{...decisionItem.data,verdict:'revise',assessments:[{status:'fail',reason:'Reported gate failed',evidence:['evidence-1']},{status:'unknown',reason:'Not repeated',evidence:[]}]}});
+ assert.equal(P.evidenceGraph(b.projects[0]).nodes.find(n=>n.id==='criterion:protocol-1:0').status,'fail');
+ const old=P.evidenceGraph(b.projects[0],'protocol-1','decision-1');assert.equal(old.nodes.find(n=>n.id==='criterion:protocol-1:0').status,'pass');assert.ok(!old.nodes.some(n=>n.id==='asset:decision-2'));
+ const isolated=P.create(b,'p2','Other',date);assert.equal(P.evidenceGraph(isolated.projects[1]).nodes.length,0);assert.equal(P.evidenceGraph(null),null);
+});
+test('graph distinguishes matching frozen input, changed input and absent optional source',()=>{
+ const dataset={id:'data1',date,name:'Original',kind:'dataset',data:{schema:'fa-dataset-1',name:'a.csv',text:'x,y\n1,2\n',delimiter:','}};
+ const run=(id,source,input)=>({id,date,name:id,kind:'notebook-run',data:{schema:'fa-notebook-run-1',plan:{schema:'fa-run-plan-1',title:id,shared:false,steps:[{id:'c',index:1,source:'throw Error("never execute")',language:'javascript',timeout:2000,asset:source,input,execution:'independent'}]},status:'completed',entries:[{id:'c',index:1,status:'ok',observation:{status:'ok',stdout:'1',stderr:'',error:'',duration:1}}],verified:false,startedAt:date,finishedAt:date}});
+ let a=P.add(make(),'p1',dataset);for(const r of [run('match','data1',dataset.data.text),run('mismatch','data1','x,y\n3,4\n'),run('absent','gone',dataset.data.text)])a=P.add(a,'p1',r);
+ const n={id:'nb',date,name:'Notebook',kind:'notebook',data:{schema:'fa-notebook-1',title:'Notebook',cells:[{id:'c1',kind:'evidence',asset:'match',source:'evidence'},{id:'c2',kind:'code',asset:'match',source:'print(stdin)',language:'javascript',timeout:2000}]}};
+ a=P.add(a,'p1',n);const g=P.evidenceGraph(a.projects[0],null,null,'all');
+ assert.equal(g.counts.linked,2);assert.equal(g.counts.missing,1);assert.equal(g.counts.mismatch,2);
+ assert.equal(g.nodes.find(n=>n.id==='missing:gone').kind,'missing');assert.equal(g.edges.find(e=>e.to==='asset:mismatch').status,'mismatch');
+ assert.ok(P.graphTrace(g,'asset:data1').descendants.includes('asset:nb'));assert.throws(()=>P.graphTrace(g,'missing:unknown'),/Unknown/);
+});
