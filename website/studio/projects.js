@@ -17,7 +17,7 @@ function reduction(r,s){
 }
 
 /* Research judgment is a user assertion, not a computed scientific verdict. */
-const evidenceKinds=['report','reduction','data','paired','shift','repair','correction','inference','notebook-run','study','model','dataset'];
+const evidenceKinds=['report','reduction','data','paired','shift','repair','correction','inference','notebook-run','study','model','dataset','figure'];
 function decisionText(x,max){if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw Error('Required research text exceeds limit or is empty');return x.trim();}
 function protocol(v){
  if(v?.schema!=='fa-research-protocol-1'||!['prospective','retrospective'].includes(v.timing)||!Array.isArray(v.criteria)||v.criteria.length<1||v.criteria.length>8)throw Error('Invalid research protocol');
@@ -42,7 +42,7 @@ function validateDecisionLinks(items){
   for(const assessment of a.data.assessments)for(const id of assessment.evidence)if(!evidenceKinds.includes(byId.get(id)?.kind))throw Error('Decision evidence must exist in the same project and have a supported evidence kind');
  }
 }
-function item(v){if(!v||!idOK(v.id)||!dateOK(v.date)||!['suite','report','reduction','model','study','data','repair','correction','inference','dataset','notebook','notebook-run','paired','shift','protocol','decision'].includes(v.kind))throw Error('Invalid artifact');let data;if(v.kind==='suite')data=J.validateSuite(v.data);else if(v.kind==='report')data=report(v.data);else if(v.kind==='data')data=A.verify(v.data);else if(v.kind==='paired')data=A.verifyPaired(v.data);else if(v.kind==='shift')data=A.verifyShift(v.data);else if(v.kind==='protocol')data=protocol(v.data);else if(v.kind==='decision')data=decision(v.data);else if(v.kind==='repair')data=R.verify(v.data);else if(v.kind==='correction')data=C.verify(v.data);else if(v.kind==='inference')data=I.verify(v.data);else if(v.kind==='dataset')data=N.dataset(v.data);else if(v.kind==='notebook')data=N.validate(v.data);else if(v.kind==='notebook-run')data=N.validateRun(v.data);else if(v.kind==='reduction'){const suite=J.validateSuite(v.data.suite);data={suite,result:reduction(v.data.result,suite)};}else{if(!v.data||typeof v.data!=='object'||Array.isArray(v.data))throw Error('Invalid JSON artifact');data=clone(v.data);}return {id:v.id,name:name(v.name),kind:v.kind,date:v.date,data};}
+function item(v){if(!v||!idOK(v.id)||!dateOK(v.date)||!['suite','report','reduction','model','study','data','repair','correction','inference','dataset','notebook','notebook-run','paired','shift','protocol','decision','figure'].includes(v.kind))throw Error('Invalid artifact');let data;if(v.kind==='suite')data=J.validateSuite(v.data);else if(v.kind==='report')data=report(v.data);else if(v.kind==='data')data=A.verify(v.data);else if(v.kind==='paired')data=A.verifyPaired(v.data);else if(v.kind==='shift')data=A.verifyShift(v.data);else if(v.kind==='protocol')data=protocol(v.data);else if(v.kind==='decision')data=decision(v.data);else if(v.kind==='repair')data=R.verify(v.data);else if(v.kind==='correction')data=C.verify(v.data);else if(v.kind==='inference')data=I.verify(v.data);else if(v.kind==='dataset')data=N.dataset(v.data);else if(v.kind==='notebook')data=N.validate(v.data);else if(v.kind==='notebook-run')data=N.validateRun(v.data);else if(v.kind==='figure')data=N.verifyPublication(v.data);else if(v.kind==='reduction'){const suite=J.validateSuite(v.data.suite);data={suite,result:reduction(v.data.result,suite)};}else{if(!v.data||typeof v.data!=='object'||Array.isArray(v.data))throw Error('Invalid JSON artifact');data=clone(v.data);}return {id:v.id,name:name(v.name),kind:v.kind,date:v.date,data};}
 function project(p){if(!p||!idOK(p.id)||!dateOK(p.created)||!Array.isArray(p.items)||p.items.length>MAX_ITEMS)throw Error('Invalid project');const items=p.items.map(item);if(new Set(items.map(i=>i.id)).size!==items.length)throw Error('Duplicate artifact ID');validateDecisionLinks(items);return {id:p.id,name:name(p.name),created:p.created,items};}
 function validate(x){if(!x||x.schema!=='fa-projects-1'||!Array.isArray(x.projects)||x.projects.length>MAX_PROJECTS)throw Error('Invalid archive');const projects=x.projects.map(project);if(new Set(projects.map(p=>p.id)).size!==projects.length||!(x.active===null&&projects.length===0||projects.some(p=>p.id===x.active)))throw Error('Invalid project selection');const out={schema:x.schema,active:x.active,projects};if(JSON.stringify(out).length>MAX_BYTES)throw Error('Archive size limit');return out;}
 function empty(){return {schema:'fa-projects-1',active:null,projects:[]};}
@@ -74,7 +74,7 @@ function portableProject(p){
  if(JSON.stringify(clean).length>MAX_BYTES)throw Error('Project size limit');
  return clean;
 }
-const grade=k=>['data','paired','shift','repair','correction','inference'].includes(k)?'recomputed-report':['report','reduction'].includes(k)?'record-consistency':k==='notebook-run'?'historical-observation':k==='protocol'||k==='decision'?'researcher-assertion':'structural-only';
+const grade=k=>['data','paired','shift','repair','correction','inference','figure'].includes(k)?'recomputed-report':['report','reduction'].includes(k)?'record-consistency':k==='notebook-run'?'historical-observation':k==='protocol'||k==='decision'?'researcher-assertion':'structural-only';
 async function evidencePackage(p,exportedAt,crypto=globalThis.crypto){
  if(!dateOK(exportedAt))throw Error('Invalid export date');
  const clean=portableProject(p);
@@ -111,7 +111,7 @@ function packageSummary(v){
 }
 
 /* Cockpit is a derived read model. It never changes research evidence or infers a scientific verdict. */
-const cockpitGroups={inputs:['dataset','suite','notebook','model','study'],runs:['report','notebook-run'],analysis:['reduction','data','paired','shift','repair','correction','inference'],judgment:['protocol','decision']};
+const cockpitGroups={inputs:['dataset','suite','notebook','model','study'],runs:['report','notebook-run'],analysis:['reduction','data','paired','shift','repair','correction','inference','figure'],judgment:['protocol','decision']};
 function cockpit(p,protocolId=null){
  if(!p)return null;
  const items=p.items,byId=new Map(items.map(a=>[a.id,a])),protocols=items.filter(a=>a.kind==='protocol'),q=protocols.find(a=>a.id===protocolId)||protocols[0]||null;
