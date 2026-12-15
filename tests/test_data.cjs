@@ -35,3 +35,36 @@ test('paired archive round trip rechecks source and report, CSV includes stable 
  const bad=JSON.parse(JSON.stringify(r));bad.result.summary.counts.repaired++;assert.throws(()=>D.verifyPaired(bad));
  assert.match(D.exportPaired(r.result),/"s1","1","north","A","B","A","1","0","-1","repaired"/);
 });
+
+const shiftCfg={stratum:'stratum',nA:'n_a',errorsA:'errors_a',nB:'n_b',errorsB:'errors_b',minSupport:10,minCoverage:.8};
+const shiftCSV='stratum,n_a,errors_a,n_b,errors_b\nlow,80,8,20,4\nhigh,20,10,80,48\nA-only,10,3,0,0\nB-only,0,0,10,8\n';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-12,`${a} != ${b}`);
+test('shift decomposition closes exactly on common support and full gap',()=>{
+ const r=D.shiftAudit(shiftCSV,',',shiftCfg);
+ assert.equal(r.support.gate,'pass');assert.equal(r.support.strata,2);
+ near(r.support.coverageA,100/110);near(r.support.coverageB,100/110);
+ near(r.fullGap,39/110);near(r.commonGap,.34);near(r.composition,.24);near(r.conditional,.1);
+ near(r.supportRemainder,39/110-.34);near(r.residual,0);
+ near(r.standardB-r.standardA,r.conditional);near(r.composition+r.conditional+r.supportRemainder,r.fullGap);
+ for(const k of ['baselineWeights','candidateWeights','equalStrata','symmetricWeights'])near(r.alternatives[k],.1);
+});
+test('swap domains reverses every component and swaps reference weights',()=>{
+ const a=D.shiftAudit(shiftCSV,',',shiftCfg),b=D.shiftAudit(shiftCSV,',',{...shiftCfg,nA:'n_b',errorsA:'errors_b',nB:'n_a',errorsB:'errors_a'});
+ for(const k of ['fullGap','commonGap','composition','conditional','supportRemainder'])near(a[k],-b[k]);
+ near(a.alternatives.baselineWeights,-b.alternatives.candidateWeights);
+});
+test('coverage gate and missing support do not invent rates or decomposition',()=>{
+ const r=D.shiftAudit(shiftCSV,',',{...shiftCfg,minCoverage:.95});assert.equal(r.support.gate,'insufficient');
+ const x=D.shiftAudit(shiftCSV,',',{...shiftCfg,minSupport:81});assert.equal(x.support.gate,'insufficient');
+ assert.equal(x.commonGap,null);assert.equal(x.conditional,null);assert.equal(x.alternatives,null);
+ assert.equal(x.strata[2].rateB,null);assert.equal(x.strata[3].rateA,null);
+});
+test('invalid aggregate counts and duplicate stratum IDs reject entire report',()=>{
+ for(const row of ['low,1,0,1,0','bad,1,2,1,0','bad,1.5,0,1,0','bad,1,,1,0','bad,0,0,0,0'])assert.throws(()=>D.shiftAudit(shiftCSV+row+'\n',',',shiftCfg));
+});
+test('shift reports re-compute on project load and reject tampering',()=>{
+ const r=D.shiftReport(shiftCSV,',',shiftCfg),stamp='2026-12-16T00:00:00Z';let a=P.create(P.empty(),'shift-project','shift',stamp);
+ a=P.add(a,'shift-project',{id:'shift-evidence',kind:'shift',name:'Audit',date:stamp,data:r});
+ let raw;const storage={getItem:()=>raw,setItem:(_,v)=>{raw=v;}};P.save(storage,a);assert.deepEqual(P.load(storage).projects[0].items[0].data,r);
+ const b=JSON.parse(JSON.stringify(r));b.result.conditional+=.01;assert.throws(()=>D.verifyShift(b));assert.match(D.exportShift(r.result),/"A-only"/);
+});
