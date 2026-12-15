@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0-alpha.12 — integrated research evidence (Stages 22–26)
+
+- Notebook readiness audit, sequential fresh-session execution, failure/cancellation handling.
+- Persistent run history, individual inspection and paired numerical comparison.
+- Sample-level paired failure transitions, group breakdown, explicit excluded IDs.
+- Common-support cross-domain decomposition, signed contributions, coverage and weight sensitivity.
+- Consolidated bilingual README, documentation index and roadmap.
+- [Release notes](docs/releases/v0.2.0-alpha.12.md); historical stage reports remain in [docs](docs/README.md).
+
 ## 0.2.0-alpha.11 — shared Python session
 
 - Optional notebook-scoped persistent Python worker, explicit reset and cancellation, project isolation and session execution labels.
