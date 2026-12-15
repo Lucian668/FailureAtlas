@@ -19,7 +19,7 @@ An open-source research workbench for mathematical counterexamples, algorithmic 
 | [Prediction correction](https://lucian668.github.io/FailureAtlas/studio/#correction) | Freeze discovery rules, fit bounded corrections and evaluate a final holdout with paired/group bootstrap. |
 | [Code testing](https://lucian668.github.io/FailureAtlas/studio/#code) | Execute trusted JS, TS or Python; compare expected/reference outputs, generate stress cases and minimize supported failure witnesses. |
 | [Certification & repair](https://lucian668.github.io/FailureAtlas/studio/#repair) | Explore exact bounds for supported quadratic models, reliable regions and minimum-cost feasible interventions. |
-| [My projects](https://lucian668.github.io/FailureAtlas/studio/#projects) | Review research questions, criteria, execution history and evidence gaps in a project cockpit; reopen experiments and export verifiable evidence packages. |
+| [My projects](https://lucian668.github.io/FailureAtlas/studio/#projects) | Review research questions, criteria, execution history and evidence gaps in a project cockpit; trace archived evidence relationships, reopen experiments and export verifiable evidence packages. |
 
 The [experiment library](https://lucian668.github.io/FailureAtlas/index.html#directory) also includes numerical analysis, optimization, statistics, finite counterexamples, dynamics, ML robustness and a curated mechanism graph.
 

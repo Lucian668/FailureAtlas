@@ -115,5 +115,33 @@ with sync_playwright() as p:
     page.locator('#project-cockpit').scroll_into_view_if_needed()
     page.screenshot(path=str(DEST/'cockpit-en.png'),full_page=True)
 
+
+    # Stage 33: graph follows the actual recorded review, not inferred hypothesis support.
+    page.locator('#project-cockpit').get_by_text('Evidence graph',exact=True).click()
+    expect(page.locator('#evidence-graph-panel')).to_have_attribute('open','')
+    graph=page.locator('#evidence-graph-panel')
+    expect(graph.locator('.eg-node')).to_have_count(7)
+    expect(graph.locator('.eg-edge')).to_have_count(7)
+    expect(graph.locator('.eg-node[data-status=pass]')).to_have_count(1)
+    expect(graph.locator('.eg-node[data-status=unknown]')).to_have_count(1)
+    graph.get_by_role('combobox',name='Inspect node').select_option('asset:'+decision['data']['assessments'][0]['evidence'][0])
+    expect(graph.locator('.eg-node.selected')).to_have_count(1)
+    expect(graph.locator('#eg-inspector')).to_contain_text('Cites evidence')
+    graph.locator('#eg-inspector').get_by_text('Open archived asset',exact=True).click()
+    assert page.evaluate('document.activeElement.closest(".artifact-row") !== null')
+    with page.expect_download() as dl:graph.get_by_text('Export graph JSON',exact=True).click()
+    exported=json.loads(Path(dl.value.path()).read_text())
+    assert exported['schema']=='fa-evidence-graph-1' and len(exported['nodes'])==7 and len(exported['edges'])==7
+    assert exported['counts']['pass']==1 and exported['counts']['unknown']==1
+    assert not any(e['relation']=='cited-evidence' and e['to'].startswith('hypothesis:') for e in exported['edges'])
+    graph.get_by_role('combobox',name='Graph scope').select_option('all')
+    expect(graph.locator('.eg-node')).to_have_count(10)
+    graph.get_by_role('combobox',name='Graph scope').select_option('review')
+    page.locator('#active-project').select_option(restored['projects'][0]['id'])
+    expect(graph.locator('.eg-node')).to_have_count(7)
+    page.locator('#active-project').select_option(restored['projects'][1]['id'])
+    expect(graph.locator('.eg-node')).to_have_count(7)
+    graph.scroll_into_view_if_needed()
+    graph.screenshot(path=str(DEST/'evidence-graph-en.png'))
     page.set_viewport_size({'width':390,'height':844});page.locator('#language').select_option('zh');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(DEST/'projects-mobile.png'),full_page=True)
     assert not errors,errors;browser.close();print('PASS: real differential reduction, replay, linked graph, immutable project artifacts, same-suite regression, backup, project isolation, restore without execution, bilingual mobile')
