@@ -15,15 +15,42 @@ function reduction(r,s){
  for(let i=0;i<r.trace.length;i++){const t=r.trace[i],a=D.parse(t.input),h=r.history[t.attempt-1],prev=r.trace[i-1];if(!h||h.verdict!=='wrong'||(i===0?t.attempt!==1:!h.accepted)||t.length!==a.length||t.magnitude!==D.magnitude(a)||!mismatch(t.actual,t.expected)||(prev&&(t.attempt<=prev.attempt||t.length>prev.length||t.magnitude>prev.magnitude||(t.length===prev.length&&t.magnitude===prev.magnitude))))throw Error('Invalid reduction step');}
  if(r.locallyMinimal&&(r.stop!=='local-fixed-point'||r.history.some(h=>h.verdict==='indeterminate')))throw Error('Invalid minimality flag');return clone(r);
 }
-function item(v){if(!v||!idOK(v.id)||!dateOK(v.date)||!['suite','report','reduction','model','study','data','repair','correction','inference','dataset','notebook','notebook-run','paired','shift'].includes(v.kind))throw Error('Invalid artifact');let data;if(v.kind==='suite')data=J.validateSuite(v.data);else if(v.kind==='report')data=report(v.data);else if(v.kind==='data')data=A.verify(v.data);else if(v.kind==='paired')data=A.verifyPaired(v.data);else if(v.kind==='shift')data=A.verifyShift(v.data);else if(v.kind==='repair')data=R.verify(v.data);else if(v.kind==='correction')data=C.verify(v.data);else if(v.kind==='inference')data=I.verify(v.data);else if(v.kind==='dataset')data=N.dataset(v.data);else if(v.kind==='notebook')data=N.validate(v.data);else if(v.kind==='notebook-run')data=N.validateRun(v.data);else if(v.kind==='reduction'){const suite=J.validateSuite(v.data.suite);data={suite,result:reduction(v.data.result,suite)};}else{if(!v.data||typeof v.data!=='object'||Array.isArray(v.data))throw Error('Invalid JSON artifact');data=clone(v.data);}return {id:v.id,name:name(v.name),kind:v.kind,date:v.date,data};}
-function project(p){if(!p||!idOK(p.id)||!dateOK(p.created)||!Array.isArray(p.items)||p.items.length>MAX_ITEMS)throw Error('Invalid project');const items=p.items.map(item);if(new Set(items.map(i=>i.id)).size!==items.length)throw Error('Duplicate artifact ID');return {id:p.id,name:name(p.name),created:p.created,items};}
+
+/* Research judgment is a user assertion, not a computed scientific verdict. */
+const evidenceKinds=['report','reduction','data','paired','shift','repair','correction','inference','notebook-run','study','model','dataset'];
+function decisionText(x,max){if(typeof x!=='string'||!x.trim()||x.trim().length>max)throw Error('Required research text exceeds limit or is empty');return x.trim();}
+function protocol(v){
+ if(v?.schema!=='fa-research-protocol-1'||!['prospective','retrospective'].includes(v.timing)||!Array.isArray(v.criteria)||v.criteria.length<1||v.criteria.length>8)throw Error('Invalid research protocol');
+ const criteria=v.criteria.map(x=>decisionText(x,500));if(new Set(criteria).size!==criteria.length)throw Error('Duplicate research criterion');
+ const hypotheses=[decisionText(v.hypothesisA,1000),decisionText(v.hypothesisB,1000)];if(hypotheses[0]===hypotheses[1])throw Error('Competing hypotheses must differ');
+ return {schema:v.schema,timing:v.timing,question:decisionText(v.question,1000),cohort:decisionText(v.cohort,2000),hypothesisA:hypotheses[0],hypothesisB:hypotheses[1],criteria};
+}
+function decision(v){
+ if(v?.schema!=='fa-research-decision-1'||!idOK(v.protocolId)||!['continue','revise','archive'].includes(v.verdict)||!Array.isArray(v.assessments)||v.assessments.length<1||v.assessments.length>8)throw Error('Invalid research decision');
+ const assessments=v.assessments.map(a=>{
+  if(!a||!['pass','fail','unknown'].includes(a.status)||!Array.isArray(a.evidence)||a.evidence.length>8||a.evidence.some(x=>!idOK(x))||new Set(a.evidence).size!==a.evidence.length||a.status!=='unknown'&&!a.evidence.length)throw Error('Pass/fail requires linked evidence; use unknown for missing evidence');
+  return {status:a.status,reason:decisionText(a.reason,1500),evidence:a.evidence.slice()};
+ });
+ if(v.verdict==='continue'&&assessments.some(a=>a.status!=='pass'))throw Error('Continue requires every frozen criterion to pass; record revise or archive instead');
+ return {schema:v.schema,protocolId:v.protocolId,verdict:v.verdict,assessments,rationale:decisionText(v.rationale,3000)};
+}
+function validateDecisionLinks(items){
+ const byId=new Map(items.map(a=>[a.id,a]));
+ for(const a of items.filter(a=>a.kind==='decision')){
+  const p=byId.get(a.data.protocolId);
+  if(!p||p.kind!=='protocol'||p.data.criteria.length!==a.data.assessments.length)throw Error('Decision needs its frozen protocol in the same project and one assessment per criterion');
+  for(const assessment of a.data.assessments)for(const id of assessment.evidence)if(!evidenceKinds.includes(byId.get(id)?.kind))throw Error('Decision evidence must exist in the same project and have a supported evidence kind');
+ }
+}
+function item(v){if(!v||!idOK(v.id)||!dateOK(v.date)||!['suite','report','reduction','model','study','data','repair','correction','inference','dataset','notebook','notebook-run','paired','shift','protocol','decision'].includes(v.kind))throw Error('Invalid artifact');let data;if(v.kind==='suite')data=J.validateSuite(v.data);else if(v.kind==='report')data=report(v.data);else if(v.kind==='data')data=A.verify(v.data);else if(v.kind==='paired')data=A.verifyPaired(v.data);else if(v.kind==='shift')data=A.verifyShift(v.data);else if(v.kind==='protocol')data=protocol(v.data);else if(v.kind==='decision')data=decision(v.data);else if(v.kind==='repair')data=R.verify(v.data);else if(v.kind==='correction')data=C.verify(v.data);else if(v.kind==='inference')data=I.verify(v.data);else if(v.kind==='dataset')data=N.dataset(v.data);else if(v.kind==='notebook')data=N.validate(v.data);else if(v.kind==='notebook-run')data=N.validateRun(v.data);else if(v.kind==='reduction'){const suite=J.validateSuite(v.data.suite);data={suite,result:reduction(v.data.result,suite)};}else{if(!v.data||typeof v.data!=='object'||Array.isArray(v.data))throw Error('Invalid JSON artifact');data=clone(v.data);}return {id:v.id,name:name(v.name),kind:v.kind,date:v.date,data};}
+function project(p){if(!p||!idOK(p.id)||!dateOK(p.created)||!Array.isArray(p.items)||p.items.length>MAX_ITEMS)throw Error('Invalid project');const items=p.items.map(item);if(new Set(items.map(i=>i.id)).size!==items.length)throw Error('Duplicate artifact ID');validateDecisionLinks(items);return {id:p.id,name:name(p.name),created:p.created,items};}
 function validate(x){if(!x||x.schema!=='fa-projects-1'||!Array.isArray(x.projects)||x.projects.length>MAX_PROJECTS)throw Error('Invalid archive');const projects=x.projects.map(project);if(new Set(projects.map(p=>p.id)).size!==projects.length||!(x.active===null&&projects.length===0||projects.some(p=>p.id===x.active)))throw Error('Invalid project selection');const out={schema:x.schema,active:x.active,projects};if(JSON.stringify(out).length>MAX_BYTES)throw Error('Archive size limit');return out;}
 function empty(){return {schema:'fa-projects-1',active:null,projects:[]};}
 function load(storage){const raw=storage.getItem(KEY);return raw===null?empty():validate(JSON.parse(raw));}
 function save(storage,state){const clean=validate(state);storage.setItem(KEY,JSON.stringify(clean));return clean;}
 function create(state,id,title,date){const x=clone(state);x.projects.push({id,name:name(title),created:date,items:[]});x.active=id;return validate(x);}
 function add(state,id,v){const x=clone(state),p=x.projects.find(p=>p.id===id);if(!p)throw Error('Select a project first');p.items.unshift(item(v));return validate(x);}
-function remove(state,pid,iid){const x=clone(state),p=x.projects.find(p=>p.id===pid);if(!p)throw Error('Unknown project');if(p.items.some(i=>i.kind==='notebook'&&i.id!==iid&&i.data.cells.some(c=>c.asset===iid)))throw Error('Asset is referenced by a saved notebook; remove the notebook snapshot first');p.items=p.items.filter(i=>i.id!==iid);return validate(x);}
+function remove(state,pid,iid){const x=clone(state),p=x.projects.find(p=>p.id===pid);if(!p)throw Error('Unknown project');if(p.items.some(i=>i.kind==='notebook'&&i.id!==iid&&i.data.cells.some(c=>c.asset===iid)))throw Error('Asset is referenced by a saved notebook; remove the notebook snapshot first');if(p.items.some(i=>i.kind==='decision'&&i.id!==iid&&(i.data.protocolId===iid||i.data.assessments.some(a=>a.evidence.includes(iid)))))throw Error('Artifact is referenced by a research decision; remove the decision first');p.items=p.items.filter(i=>i.id!==iid);return validate(x);}
 function rename(state,id,title){const x=clone(state),p=x.projects.find(p=>p.id===id);if(!p)throw Error('Unknown project');p.name=name(title);return validate(x);}
 function removeProject(state,id){const x=clone(state);x.projects=x.projects.filter(p=>p.id!==id);if(x.active===id)x.active=x.projects[0]?.id||null;return validate(x);}
-return {KEY,MAX_BYTES,empty,validate,load,save,create,add,remove,rename,removeProject,item};});
+return {KEY,MAX_BYTES,protocol,decision,evidenceKinds,empty,validate,load,save,create,add,remove,rename,removeProject,item};});
