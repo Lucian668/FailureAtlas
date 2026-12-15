@@ -22,6 +22,24 @@ with sync_playwright() as p:
     page.locator('#data-support').fill('20');expect(page.locator('#data-archive')).to_be_disabled();page.locator('#data-run').click();expect(page.locator('#data-archive')).to_be_enabled()
     # Actual file upload and fresh run, with project state retained.
     page.locator('#data-file').set_input_files({'name':'predictions.csv','mimeType':'text/csv','buffer':report['text'].encode()});expect(page.locator('#data-source')).to_have_text('predictions.csv');expect(page.locator('#data-result')).to_be_hidden();page.locator('#data-run').click();expect(page.locator('#data-result')).to_be_visible()
+    # Synthetic paired witness: all four categories, excluded ID, frozen archive.
+    page.locator('#paired-panel > summary').click()
+    page.locator('#paired-demo').click()
+    expect(page.locator('#paired-result')).to_contain_text('-20.00 pp')
+    expect(page.locator('#paired-result .paired-metrics strong')).to_have_text(['5','60.00%','40.00%','-20.00 pp'])
+    page.locator('.paired-filters [data-transition="introduced"]').click()
+    expect(page.locator('#paired-result .paired-pagination')).to_contain_text('新增错误 · 1')
+    expect(page.locator('#paired-result .paired-pagination + .paired-table-wrap tbody tr')).to_have_count(1)
+    expect(page.locator('#paired-result .paired-pagination + .paired-table-wrap tbody')).to_contain_text('s2')
+    with page.expect_download() as dl:page.locator('#paired-export').click()
+    paired=json.loads(Path(dl.value.path()).read_text());assert paired['result']['summary']['counts']=={'stable-correct':1,'repaired':2,'introduced':1,'persistent':1}
+    assert paired['result']['excluded'][0]['id']=='s5'
+    page.locator('#paired-archive').click();page.locator('nav a[href="#projects"]').click()
+    page.locator('#artifact-list').get_by_text('打开配对分析',exact=True).click()
+    expect(page.locator('#paired-result')).to_contain_text('-20.00 pp')
+    page.locator('#paired-mode').select_option('regression');expect(page.locator('#paired-archive')).to_be_disabled()
+    page.locator('#paired-mode').select_option('classification');page.locator('#paired-run').click()
+    page.locator('#paired-panel').scroll_into_view_if_needed();page.screenshot(path=str(DEST/'paired-audit-zh.png'))
     page.locator('#language').select_option('en');expect(page.locator('#data h1')).to_have_text('Find where your model fails');page.evaluate('scrollTo(0,0)');page.screenshot(path=str(DEST/'data-en.png'))
     page.set_viewport_size({'width':390,'height':844});page.locator('#language').select_option('zh');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(DEST/'data-mobile.png'),full_page=True)
     assert not errors,errors;browser.close();print('PASS: upload, discovery/holdout audit, linked scatter and table, report and subgroup CSV, project restore, stale result protection, bilingual responsive UI')
