@@ -125,4 +125,48 @@ function cockpit(p,protocolId=null){
  const next=!q?'protocol':!latest?'assess':latest.data.verdict==='archive'?'archive':latest.data.verdict==='continue'?'continue':'review';
  return {projectId:p.id,artifacts:items.length,groups,protocols:protocols.map(a=>({id:a.id,name:a.name,timing:a.data.timing})),protocol:q?{id:q.id,...q.data}:null,decision:latest?{id:latest.id,date:latest.date,verdict:latest.data.verdict,rationale:latest.data.rationale}:null,criteria,counts,runs,missing,next,recent:items.slice(0,5).map(a=>({id:a.id,name:a.name,kind:a.kind,date:a.date}))};
 }
-return {KEY,MAX_BYTES,cockpit,canonical,sha256,evidencePackage,verifyPackage,importPackage,packageSummary,protocol,decision,evidenceKinds,empty,validate,load,save,create,add,remove,rename,removeProject,item};});
+
+/* Explicit archived relationships only. Assessment links do not establish causality. */
+function evidenceGraph(p,protocolId=null,decisionId=null,scope='review'){
+ if(!p)return null;if(!['review','all'].includes(scope))throw Error('Invalid graph scope');
+ const items=p.items,byId=new Map(items.map(a=>[a.id,a])),protocols=items.filter(a=>a.kind==='protocol'),q=protocols.find(a=>a.id===protocolId)||protocols[0]||null;
+ const decisions=q?items.filter(a=>a.kind==='decision'&&a.data.protocolId===q.id):[],d=decisions.find(a=>a.id===decisionId)||decisions[0]||null;
+ const nodes=new Map(),edges=[],assetId=id=>'asset:'+id;
+ const add=(id,kind,label,extra={})=>{if(!nodes.has(id))nodes.set(id,{id,kind,label,...extra});return id;};
+ const asset=a=>add(assetId(a.id),a.kind,a.name,{assetId:a.id,grade:grade(a.kind)});
+ const edge=(from,to,relation,status='linked',detail='')=>edges.push({id:'edge:'+edges.length,from,to,relation,status,detail});
+ function reference(id,target,relation,check,detail){
+  const a=byId.get(id);let status='missing';if(a){try{status=check(a)?'linked':'mismatch';}catch{status='mismatch';}}
+  const from=a?asset(a):add('missing:'+id,'missing',id,{referenceId:id});
+  edge(from,target,relation,status,detail);
+ }
+ for(const a of items)asset(a);
+ for(const a of items){
+  if(a.kind==='notebook')for(const c of a.data.cells)if(c.asset)reference(c.asset,assetId(a.id),'notebook-cell',()=>!!N.asset(c,items),c.id);
+  if(a.kind==='notebook-run')for(const s of a.data.plan.steps)if(s.asset)reference(s.asset,assetId(a.id),'recorded-input',v=>v.kind==='dataset'&&v.data.text===s.input,s.id);
+  if(a.kind==='figure')reference(a.data.source.id,assetId(a.id),'figure-source',v=>v.kind==='dataset'&&v.data.text===a.data.source.text&&v.data.delimiter===a.data.source.delimiter,'embedded-source');
+ }
+ const reviewIds=[];
+ if(q){
+  const qid=assetId(q.id);reviewIds.push(qid);
+  for(const key of ['A','B']){const id=add('hypothesis:'+q.id+':'+key,'hypothesis',q.data['hypothesis'+key],{protocolId:q.id,alternative:key});edge(qid,id,'declared-explanation');reviewIds.push(id);}
+  if(d)reviewIds.push(assetId(d.id));
+  q.data.criteria.forEach((label,i)=>{
+   const a=d?.data.assessments[i],id=add('criterion:'+q.id+':'+i,'criterion',label,{protocolId:q.id,index:i,status:a?.status||'unassessed',reason:a?.reason||''});reviewIds.push(id);edge(qid,id,'defines-criterion');
+   if(d){edge(id,assetId(d.id),'recorded-assessment',a.status);for(const e of a.evidence)reference(e,id,'cited-evidence',v=>evidenceKinds.includes(v.kind),a.status);}
+  });
+ }
+ // In all mode show other decisions as protocol-level references only. Their per-criterion review is available by selecting them.
+ for(const a of items.filter(a=>a.kind==='decision'&&a.id!==d?.id))edge(assetId(a.data.protocolId),assetId(a.id),'other-decision');
+ const allNodes=[...nodes.values()];let selected=new Set(allNodes.map(n=>n.id));
+ if(scope==='review'&&q){selected=new Set(reviewIds);let changed=true;while(changed){changed=false;for(const e of edges)if(selected.has(e.to)&&!selected.has(e.from)){selected.add(e.from);changed=true;}}}
+ const visible=allNodes.filter(n=>selected.has(n.id)),links=edges.filter(e=>selected.has(e.from)&&selected.has(e.to));
+ const counts={linked:0,missing:0,mismatch:0,pass:0,fail:0,unknown:0};for(const e of links)counts[e.status]++;
+ return {schema:'fa-evidence-graph-1',projectId:p.id,projectName:p.name,scope,protocolId:q?.id||null,decisionId:d?.id||null,protocols:protocols.map(a=>({id:a.id,name:a.name})),decisions:decisions.map(a=>({id:a.id,name:a.name,verdict:a.data.verdict,date:a.date})),nodes:visible,edges:links,counts,hiddenAssets:items.filter(a=>!selected.has(assetId(a.id))).length,limitation:'Recorded references and assessments only. No inferred causal links, independent execution or evidence-to-hypothesis attribution. Missing historical sources may have embedded snapshots.'};
+}
+function graphTrace(graph,id){
+ if(!graph.nodes.some(n=>n.id===id))throw Error('Unknown graph node');
+ const walk=reverse=>{const seen=new Set([id]),links=new Set(),queue=[id];while(queue.length){const u=queue.shift();for(const e of graph.edges)if((reverse?e.to:e.from)===u){links.add(e.id);const v=reverse?e.from:e.to;if(!seen.has(v)){seen.add(v);queue.push(v);}}}seen.delete(id);return {nodes:[...seen],edges:[...links]};};
+ const ancestors=walk(true),descendants=walk(false);return {id,ancestors:ancestors.nodes,descendants:descendants.nodes,edges:[...new Set([...ancestors.edges,...descendants.edges])]};
+}
+return {KEY,MAX_BYTES,cockpit,evidenceGraph,graphTrace,canonical,sha256,evidencePackage,verifyPackage,importPackage,packageSummary,protocol,decision,evidenceKinds,empty,validate,load,save,create,add,remove,rename,removeProject,item};});
