@@ -14,7 +14,7 @@ An open-source research workbench for mathematical counterexamples, algorithmic 
 
 | Workspace | Research task |
 | --- | --- |
-| [Research Notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook) | Share datasets across text, LaTeX, code and scientific charts. Execute cells in order, archive runs and compare recorded metrics. |
+| [Research Notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook) | Share datasets across text, LaTeX, code and scientific charts. Archive runs, compare metrics and export reproducible figures, SVG and LaTeX tables. |
 | [Data Studio](https://lucian668.github.io/FailureAtlas/studio/#data) | Discover high-error subgroups, inspect repaired/new/persistent failures, and decompose cross-domain error gaps on common support and check omission sensitivity. |
 | [Prediction correction](https://lucian668.github.io/FailureAtlas/studio/#correction) | Freeze discovery rules, fit bounded corrections and evaluate a final holdout with paired/group bootstrap. |
 | [Code testing](https://lucian668.github.io/FailureAtlas/studio/#code) | Execute trusted JS, TS or Python; compare expected/reference outputs, generate stress cases and minimize supported failure witnesses. |
