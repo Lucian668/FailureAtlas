@@ -51,5 +51,59 @@ async function runSequence(plan,execute,signal,onStep=()=>{}){
  }
  return {schema:'fa-notebook-run-1',plan:clone(plan),status,entries,verified:false};
 }
+
+/* Persisted run records are validated for internal consistency, never executed on import. */
+function validateRun(r){
+ const p=r?.plan,validDate=x=>str(x,40)&&Number.isFinite(Date.parse(x));
+ if(r?.schema!=='fa-notebook-run-1'||p?.schema!=='fa-run-plan-1'||!str(p.title,80)||!p.title.trim()||typeof p.shared!=='boolean'||!Array.isArray(p.steps)||p.steps.length<1||p.steps.length>24||!Array.isArray(r.entries)||r.entries.length!==p.steps.length||!['completed','failed','cancelled'].includes(r.status)||!validDate(r.startedAt)||!validDate(r.finishedAt)||Date.parse(r.finishedAt)<Date.parse(r.startedAt)||r.verified!==false)throw Error('Invalid run record');
+ const seen=new Set(),steps=[],entries=[],statuses=['ok','runtime','compile','timeout','output-limit','unavailable'];let prev=0,stopped=false,terminal=null;
+ for(const [i,s] of p.steps.entries()){
+  if(!s||!Number.isInteger(s.index)||s.index<=prev||s.index>24||seen.has(s.id)||!str(s.input,65536)||!str(s.source,65536)||!s.source.trim()||s.execution!==(p.shared&&s.language==='python'?'shared-python':'independent')||(s.asset===null&&s.input!==''))throw Error('Invalid run step');
+  const c=cell({...s,kind:'code'});seen.add(c.id);prev=s.index;
+  steps.push({id:c.id,index:s.index,source:c.source,language:c.language,timeout:c.timeout,asset:c.asset,input:s.input,execution:s.execution});
+  const e=r.entries[i];if(!e||e.id!==s.id||e.index!==s.index||![...statuses,'not-run','cancelled'].includes(e.status)||stopped&&e.status!=='not-run')throw Error('Invalid run outcome order');
+  let observation=null;
+  if(statuses.includes(e.status)){
+   const o=e.observation;
+   if(!o||o.status!==e.status||!str(o.stdout,65536)||!str(o.stderr,65536)||!str(o.error,2000)||!Number.isFinite(o.duration)||o.duration<0||o.execution!==(s.execution==='shared-python'?'shared-python':undefined))throw Error('Invalid run observation');
+   observation={status:o.status,stdout:o.stdout,stderr:o.stderr,error:o.error,duration:o.duration,...(o.execution?{execution:o.execution}:{})};
+  }else if(e.observation!==null)throw Error('Unexpected observation');
+  if(e.status!=='ok'&&!stopped){terminal=e.status;stopped=true;}
+  entries.push({id:e.id,index:e.index,status:e.status,observation});
+ }
+ const expected=terminal===null?'completed':['cancelled','not-run'].includes(terminal)?'cancelled':'failed';
+ if(r.status!==expected)throw Error('Run summary mismatch');
+ const out={schema:r.schema,plan:{schema:p.schema,title:p.title,shared:p.shared,steps},status:r.status,entries,verified:false,startedAt:r.startedAt,finishedAt:r.finishedAt};
+ if(JSON.stringify(out).length>1400000)throw Error('Run record size limit');
+ return out;
+}
+/* Compare explicitly named top-level finite JSON numbers; never parse arbitrary prose. */
+function numericPairs(a,b){
+ try{
+  const x=JSON.parse(a),y=JSON.parse(b);
+  if(!x||!y||Array.isArray(x)||Array.isArray(y)||typeof x!=='object'||typeof y!=='object')return [];
+  const out=[];for(const k of Object.keys(x).sort()){
+   if(k.length>80||!Object.prototype.hasOwnProperty.call(y,k)||typeof x[k]!=='number'||typeof y[k]!=='number'||!Number.isFinite(x[k])||!Number.isFinite(y[k])||!Number.isFinite(y[k]-x[k]))continue;
+   out.push({key:k,before:x[k],after:y[k],delta:y[k]-x[k]});if(out.length>=24)break;
+  }return out;
+ }catch{return [];}
+}
+function compareRuns(a,b){
+ a=validateRun(a);b=validateRun(b);
+ const am=new Map(a.plan.steps.map((s,i)=>[s.id,{s,e:a.entries[i],i}])),bm=new Map(b.plan.steps.map((s,i)=>[s.id,{s,e:b.entries[i],i}]));
+ const rows=[],counts={added:0,removed:0,configuration:0,outcome:0,uncompared:0,unchanged:0};
+ const prefix=(r,i)=>r.plan.steps.slice(0,i).filter(s=>s.execution==='shared-python').map(s=>[s.id,s.source,s.input,s.timeout]);
+ for(const id of new Set([...am.keys(),...bm.keys()])){
+  const x=am.get(id),y=bm.get(id);
+  if(!x||!y){const category=x?'removed':'added';counts[category]++;rows.push({id,category,beforeIndex:x?.s.index??null,afterIndex:y?.s.index??null,beforeStatus:x?.e.status??null,afterStatus:y?.e.status??null,changes:[],outputChanged:null});continue;}
+  const changes=['source','input','asset','language','timeout','execution'].filter(k=>x.s[k]!==y.s[k]);
+  if(x.i!==y.i)changes.push('order');
+  if(x.s.execution==='shared-python'&&y.s.execution==='shared-python'&&JSON.stringify(prefix(a,x.i))!==JSON.stringify(prefix(b,y.i)))changes.push('shared-prefix');
+  const u=x.e.observation,v=y.e.observation,outputChanged=u&&v?['stdout','stderr','error'].some(k=>u[k]!==v[k]):null;
+  const category=changes.length?'configuration':x.e.status!==y.e.status||outputChanged===true?'outcome':!u||!v?'uncompared':'unchanged';counts[category]++;
+  rows.push({id,category,beforeIndex:x.s.index,afterIndex:y.s.index,beforeStatus:x.e.status,afterStatus:y.e.status,changes,outputChanged,numericPairs:u?.status==='ok'&&v?.status==='ok'?numericPairs(u.stdout,v.stdout):[]});
+ }
+ return {schema:'fa-run-comparison-1',baseline:{title:a.plan.title,startedAt:a.startedAt,status:a.status},candidate:{title:b.plan.title,startedAt:b.startedAt,status:b.status},counts,rows,verified:false,limitation:'Exact recorded text comparison; differences are not causal attribution or independent replay.'};
+}
 function markdown(n,items,results={}){n=validate(n);const safe=x=>String(x).replace(/[\r\n]/g,' ');const fence=s=>'`'.repeat(Math.max(3,...(s.match(/`+/g)||[]).map(x=>x.length+1)));let out='# '+safe(n.title)+'\n\n';for(const c of n.cells){const a=c.asset?items.find(i=>i.id===c.asset):null;out+=`## ${c.kind}\n\n`;if(c.asset)out+=`Asset: ${safe(a?.name||'Missing')} (${c.asset})\n\n`;if(c.kind==='text')out+=c.source+'\n\n';else if(c.kind==='math')out+='$$\n'+c.source+'\n$$\n\n';else if(c.kind==='code'){const f=fence(c.source);out+=f+c.language+'\n'+c.source+'\n'+f+'\n\n';const r=results[c.id];if(r){const s=r.stdout||'',g=fence(s);out+='Observed output ('+safe(r.status)+(r.execution==='shared-python'?', shared Python session; live state not saved':'')+', not independently verified):\n\n'+g+'text\n'+s+'\n'+g+'\n\n';}}else if(c.kind==='chart'&&a){try{if(c.chartType&&c.chartType!=='histogram'){const h=C.analyze(a.data,c);out+='Chart: '+h.type+'\n\n```json\n'+JSON.stringify(h,null,2)+'\n```\n\n';continue;}const h=histogram(a.data,c.column);out+=`Column: ${safe(c.column)}; n=${h.n}; excluded=${h.excluded}; mean=${h.mean}\n\n| Lower | Upper | Count |\n|---:|---:|---:|\n`+h.bins.map(b=>`| ${b.lo} | ${b.hi} | ${b.rows.length} |`).join('\n')+'\n\n';}catch(e){out+='Chart unavailable: '+safe(e.message||e)+'\n\n';}}else if(c.kind==='chart')out+='Chart unavailable: dataset missing or not selected.\n\n';else if(c.kind==='evidence')out+=c.source+'\n\n';}return out;}
-return {dataset,diagnosticDataset,validate,cell,asset,histogram,markdown,clone,audit,invalidate,runPlan,runSequence};});
+return {dataset,diagnosticDataset,validate,cell,asset,histogram,markdown,clone,audit,invalidate,runPlan,runSequence,validateRun,compareRuns,numericPairs};});
