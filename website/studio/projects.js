@@ -98,8 +98,8 @@ async function importPackage(state,v,newId,crypto=globalThis.crypto){
 }
 function packageSummary(v){
  const p=v.project,byId=new Map(p.items.map(a=>[a.id,a]));
- // Escaped Markdown text; no executable code, raw HTML, or active links.
- const text=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\\`*_{}\[\]#|!~]/g,'\\return {KEY,MAX_BYTES,').replace(/\r?\n/g,' ');
+ // Escape Markdown punctuation and HTML metacharacters in user text.
+ const text=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\\`*_{}\[\]#|!~()]/g,ch=>'\\'+ch).replace(/\r?\n/g,' ');
  const lines=['# Research evidence summary','', '**Project:** '+text(p.name),'**Exported:** '+text(v.exportedAt),'**Package SHA-256:** '+v.sha256,'','This index is descriptive. Hashes detect changes relative to a trusted copy; they do not establish authorship, execution, preregistration or scientific validity. Review confidential inputs before sharing.','','## Evidence inventory',''];
  for(const a of v.manifest)lines.push('- '+text(byId.get(a.id).name)+' — '+text(a.kind)+' / '+text(a.grade)+' — ID: '+text(a.id)+' — SHA-256: '+a.sha256);
  for(const a of p.items.filter(a=>a.kind==='decision')){
