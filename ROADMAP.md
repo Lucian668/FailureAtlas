@@ -7,15 +7,15 @@ This roadmap describes capabilities, not a fixed delivery schedule. Stage report
 | Track | Current scope |
 |---|---|
 | Experiment & evidence | Browser Notebook, JS/TS/Python, scientific charts, readiness checks, persistent run history and numeric comparisons |
-| Empirical diagnosis | Discovery/validation subgroup search, paired failure transitions, common-support error gap decomposition and weight sensitivity |
+| Empirical diagnosis | Discovery/validation subgroup search, paired failure transitions, common-support error gap decomposition, weight and omission sensitivity |
+| Research judgment | Frozen protocols, explicit criterion assessments and evidence-linked decisions |
 | Intervention | Frozen three-way prediction correction, paired/group bootstrap; bounded quadratic repair |
 | Mathematical exploration | Reference experiments, curated finite counterexamples, boundary certification, reliability comparisons and mechanism graph |
 | Infrastructure | Bilingual Studio, browser-local project backups, CI, Pages deployment with live verification |
 
 ## Next priorities / 下一步
 
-- **Robustness of mechanism evidence:** leave-one-stratum-out sensitivity, explicit support limits, independent replication checks; uncertainty only with justified sampling units.
-- **Research decision records:** retain competing hypotheses, frozen criteria, exclusions, failed replications and stop decisions.
+- **Robustness of mechanism evidence:** independent replication checks and uncertainty only with justified sampling units.
 - **Portable evidence packages:** versioned input/output manifests, machine-readable methods and paper-ready exports.
 - **Real-case acceptance:** use existing frozen datasets and predictions; verify full workflows without modifying held-out protocols.
 - **Product consolidation:** simplify navigation and documentation, strengthen accessibility, improve archive capacity and backup workflow.
