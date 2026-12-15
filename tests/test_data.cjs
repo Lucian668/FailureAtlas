@@ -68,3 +68,27 @@ test('shift reports re-compute on project load and reject tampering',()=>{
  let raw;const storage={getItem:()=>raw,setItem:(_,v)=>{raw=v;}};P.save(storage,a);assert.deepEqual(P.load(storage).projects[0].items[0].data,r);
  const b=JSON.parse(JSON.stringify(r));b.result.conditional+=.01;assert.throws(()=>D.verifyShift(b));assert.match(D.exportShift(r.result),/"A-only"/);
 });
+
+test('fixed-support omission matches independent full re-computation',()=>{
+ const report=D.shiftReport(shiftCSV,',',shiftCfg),r=D.shiftSensitivity(report);
+ assert.equal(r.counts.supported,2);assert.equal(r.counts.estimable,2);assert.equal(r.counts.passing,0);
+ for(const x of r.cases){
+  const reduced=shiftCSV.split('\n').filter(l=>!l.startsWith(x.omitted+',')).join('\n'),direct=D.shiftAudit(reduced,',',shiftCfg);
+  for(const k of ['commonGap','composition','conditional'])near(x[k],direct[k]);
+  near(x.coverageA,x.nA/report.result.totals.nA);near(x.coverageB,x.nB/report.result.totals.nB);
+ }
+ near(r.ranges.conditional.min,.1);near(r.ranges.conditional.max,.1);assert.equal(r.passingRanges.conditional,null);
+ assert.match(D.exportShiftSensitivity(r),/"low"/);
+});
+test('omission sign changes are visible even when overall conditional gap is positive',()=>{
+ const csv='stratum,n_a,errors_a,n_b,errors_b\nx,40,4,40,24\ny,40,20,40,12\nz,20,8,20,12\n';
+ const r=D.shiftSensitivity(D.shiftReport(csv,',',{...shiftCfg,minCoverage:.5}));
+ near(r.baseline.conditional,.16);assert.equal(r.counts.signChanged,1);assert.equal(r.counts.passingSignChanged,1);
+ assert.equal(r.ranges.conditional.minOmitted,'x');near(r.ranges.conditional.min,-.06666666666666667);
+});
+test('one supported stratum deletion is non-estimable; archived report stays unchanged',()=>{
+ const csv='stratum,n_a,errors_a,n_b,errors_b\nx,40,4,40,24\ny,0,0,30,10\n';
+ const report=D.shiftReport(csv,',',shiftCfg),before=JSON.stringify(report),r=D.shiftSensitivity(report);
+ assert.equal(r.counts.estimable,0);assert.equal(r.cases[0].conditional,null);assert.equal(r.ranges.conditional,null);assert.equal(JSON.stringify(report),before);
+ assert.deepEqual(D.verifyShift(report),report);
+});
