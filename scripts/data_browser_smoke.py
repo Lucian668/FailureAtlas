@@ -45,9 +45,15 @@ with sync_playwright() as p:
     page.locator('#shift-demo').click()
     expect(page.locator('#shift-result .shift-gate')).to_have_attribute('data-gate','pass')
     expect(page.locator('#shift-result .shift-component strong')).to_have_text(['+24.00 pp','+10.00 pp','+1.45 pp'])
+    expect(page.locator('#shift-robustness')).to_be_visible()
+    expect(page.locator('#shift-robustness .paired-metrics strong')).to_have_text(['2/2','0/2','0','0'])
+    with page.expect_download() as dl:page.locator('#shift-robustness').get_by_text('导出稳健性 JSON',exact=True).click()
+    robustness=json.loads(Path(dl.value.path()).read_text())
+    assert robustness['counts']['passing']==0 and len(robustness['cases'])==2
+    assert abs(robustness['ranges']['conditional']['min']-.1)<1e-12
     page.locator('#shift-result [data-shift-filter="excluded"]').click()
-    expect(page.locator('#shift-result tbody tr')).to_have_count(2)
-    expect(page.locator('#shift-result tbody')).to_contain_text('A-only')
+    expect(page.locator('#shift-result > .paired-table-wrap tbody tr')).to_have_count(2)
+    expect(page.locator('#shift-result > .paired-table-wrap tbody')).to_contain_text('A-only')
     with page.expect_download() as dl:page.locator('#shift-export').click()
     shift=json.loads(Path(dl.value.path()).read_text());assert abs(shift['result']['residual'])<1e-12
     assert shift['result']['support']['strata']==2
