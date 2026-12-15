@@ -80,3 +80,18 @@ test('offline CLI verifies a package and refuses a mismatched trusted digest',as
   run=spawnSync(process.execPath,[cli,file,'--expected-sha256='+'0'.repeat(64)],{encoding:'utf8'});assert.notEqual(run.status,0);assert.match(run.stderr,/Trusted digest/);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('historical acceptance CLI packages two inert run exports and rejects unexpected differences',async()=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{accept}=require('../scripts/accept_historical_runs.cjs'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'fa-historical-'));
+ const run=(title,value)=>({schema:'fa-notebook-run-1',plan:{schema:'fa-run-plan-1',title,shared:false,steps:[{id:'cell1',index:1,source:'throw Error("must not execute")',language:'javascript',timeout:2000,asset:null,input:'',execution:'independent'}]},status:'completed',entries:[{id:'cell1',index:1,status:'ok',observation:{status:'ok',stdout:JSON.stringify({gap:value}),stderr:'',error:'',duration:1}}],verified:false,startedAt:date,finishedAt:date});
+ const review={schema:'fa-historical-acceptance-review-1',exportedAt:date,projectName:'Synthetic acceptance',expected:[{cellId:'cell1',key:'gap',delta:2,tolerance:1e-12}],protocol:{...protocolItem.data,criteria:['Recorded numeric difference']},decision:{...decisionItem.data,protocolId:'protocol',assessments:[{status:'pass',reason:'Recorded delta matches expected',evidence:['baseline','candidate','comparison']}]}};
+ const put=(n,x)=>{const f=path.join(dir,n);fs.writeFileSync(f,JSON.stringify(x));return f};
+ try{const a=put('a.json',run('A',1)),b=put('b.json',run('B',3)),r=put('review.json',review),out=path.join(dir,'out');
+ const result=await accept(a,b,r,out),pkg=JSON.parse(fs.readFileSync(path.join(out,'evidence.json'),'utf8'));
+ assert.equal(result.artifacts,6);assert.equal(result.packageSha256,pkg.sha256);assert.equal(pkg.project.items.find(a=>a.id==='baseline').data.plan.steps[0].source,'throw Error("must not execute")');
+ assert.equal(result.expectedDifferences,1);assert.equal(result.checks.length,7);
+ await assert.rejects(accept(a,b,r,out),/already exists/);
+ const wrong=put('wrong.json',{...review,expected:[{...review.expected[0],delta:4}]}),missing=path.join(dir,'missing');
+ await assert.rejects(accept(a,b,wrong,missing),/Expected difference not reproduced/);assert.equal(fs.existsSync(missing),false);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
