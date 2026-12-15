@@ -13,7 +13,7 @@
 
 | 工作空间 | 科研任务 |
 | --- | --- |
-| [科研 Notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook) | 共享数据、文字、LaTeX、代码与科学图表；顺序执行、实验归档和指标差异对照。 |
+| [科研 Notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook) | 共享数据、文字、LaTeX、代码与科学图表；实验归档、指标差异对照与可复算 SVG 图表、LaTeX 表格导出。 |
 | [数据诊断](https://lucian668.github.io/FailureAtlas/studio/#data) | 发现高误差子群；定位修好、新增与持续失败的样本；共同支持集上的跨域错误差距分解及逐单元剔除稳健性检验。 |
 | [预测模型修复](https://lucian668.github.io/FailureAtlas/studio/#correction) | 冻结发现规则、拟合有界校正，在最终测试集进行配对或分组 Bootstrap 审计。 |
 | [代码测试](https://lucian668.github.io/FailureAtlas/studio/#code) | 运行可信 JS、TS、Python，进行期望输出与参考实现差分测试、压力测试及受限反例缩减。 |
