@@ -73,4 +73,42 @@ function pairedAudit(text,delimiter,c){
 function pairedReport(text,delimiter,config){return {schema:'fa-paired-report-1',text,delimiter,result:pairedAudit(text,delimiter,config)};}
 function verifyPaired(r){if(r?.schema!=='fa-paired-report-1')throw Error('Invalid paired report');const clean=pairedReport(r.text,r.delimiter,r.result?.config);if(JSON.stringify(clean.result)!==JSON.stringify(r.result))throw Error('Paired report does not reproduce');return clean;}
 function exportPaired(r){return [['sample_id','source_row','group','truth','baseline','candidate','baseline_loss','candidate_loss','delta_loss','transition'].map(csvCell).join(','),...r.samples.map(s=>[s.id,s.row,s.group,s.truth,s.baseline,s.candidate,s.lossA,s.lossB,s.delta,s.status].map(csvCell).join(','))].join('\n')+'\n';}
-return {pairedAudit,pairedReport,verifyPaired,exportPaired,LIMIT,numeric,parse,prepare,metrics,match,groupStats,analyze,report,verify,exportGroups,exportRows,demo};});
+
+/* Aggregate sufficient statistics on pre-defined, disjoint strata. No extrapolation. */
+function shiftAudit(text,delimiter,c){
+ const {headers,rows}=parse(text,delimiter),fields=[c?.stratum,c?.nA,c?.errorsA,c?.nB,c?.errorsB];
+ if(!c||fields.some(f=>!headers.includes(f))||new Set(fields).size!==5||!Number.isInteger(c.minSupport)||c.minSupport<1||c.minSupport>1000000||!Number.isFinite(c.minCoverage)||c.minCoverage<0||c.minCoverage>1)throw Error('Invalid shift audit configuration');
+ const config={stratum:c.stratum,nA:c.nA,errorsA:c.errorsA,nB:c.nB,errorsB:c.errorsB,minSupport:c.minSupport,minCoverage:c.minCoverage};
+ const ix=fields.map(f=>headers.indexOf(f)),seen=new Set(),strata=[];
+ let NA=0,NB=0,EA=0,EB=0,SA=0,SB=0,FA=0,FB=0;
+ for(const [i,row] of rows.entries()){
+  const [id,...v]=ix.map(j=>row[j]),[nA,eA,nB,eB]=v.map(numeric);
+  if(!id.trim()||id.length>200||seen.has(id))throw Error('Missing, oversized or duplicate stratum at row '+(i+1));seen.add(id);
+  if(![nA,eA,nB,eB].every(x=>Number.isSafeInteger(x)&&x>=0)||eA>nA||eB>nB||nA+nB===0)throw Error('Invalid counts at row '+(i+1));
+  const supported=nA>=c.minSupport&&nB>=c.minSupport;
+  NA+=nA;NB+=nB;EA+=eA;EB+=eB;
+  if(supported){SA+=nA;SB+=nB;FA+=eA;FB+=eB;}
+  strata.push({id,row:i+1,nA,eA,nB,eB,rateA:nA?eA/nA:null,rateB:nB?eB/nB:null,supported});
+ }
+ if(!NA||!NB)throw Error('Both domains need observations');
+ const coverageA=SA/NA,coverageB=SB/NB,fullGap=EB/NB-EA/NA;
+ const eligible=SA>0&&SB>0;
+ let composition=null,conditional=null,commonGap=null,supportRemainder=null,standardA=null,standardB=null,residual=null,alternatives=null;
+ if(eligible){
+  composition=0;conditional=0;standardA=0;standardB=0;let fixedA=0,fixedB=0,equal=0;
+  const count=strata.filter(s=>s.supported).length;
+  for(const s of strata){
+   if(!s.supported)continue;
+   const p=s.nA/SA,q=s.nB/SB,d=s.rateB-s.rateA,w=(p+q)/2;
+   Object.assign(s,{p,q,w,composition:(q-p)*(s.rateA+s.rateB)/2,conditional:w*d});
+   composition+=s.composition;conditional+=s.conditional;standardA+=w*s.rateA;standardB+=w*s.rateB;fixedA+=p*d;fixedB+=q*d;equal+=d/count;
+  }
+  commonGap=FB/SB-FA/SA;supportRemainder=fullGap-commonGap;residual=commonGap-composition-conditional;
+  alternatives={baselineWeights:fixedA,candidateWeights:fixedB,equalStrata:equal,symmetricWeights:conditional};
+ }
+ return {schema:'fa-shift-result-1',config,totals:{nA:NA,nB:NB,errorsA:EA,errorsB:EB,rateA:EA/NA,rateB:EB/NB},support:{nA:SA,nB:SB,coverageA,coverageB,strata:strata.filter(s=>s.supported).length,totalStrata:strata.length,gate:eligible&&coverageA>=c.minCoverage&&coverageB>=c.minCoverage?'pass':'insufficient'},fullGap,commonGap,composition,conditional,supportRemainder,standardA,standardB,residual,alternatives,strata};
+}
+function shiftReport(text,delimiter,config){return {schema:'fa-shift-report-1',text,delimiter,result:shiftAudit(text,delimiter,config)};}
+function verifyShift(r){if(r?.schema!=='fa-shift-report-1')throw Error('Invalid shift report');const clean=shiftReport(r.text,r.delimiter,r.result?.config);if(JSON.stringify(clean.result)!==JSON.stringify(r.result))throw Error('Shift report does not reproduce');return clean;}
+function exportShift(r){const keys=['id','row','nA','eA','nB','eB','rateA','rateB','supported','p','q','w','composition','conditional'];return [keys.join(','),...r.strata.map(s=>keys.map(k=>csvCell(s[k])).join(','))].join('\n')+'\n';}
+return {shiftAudit,shiftReport,verifyShift,exportShift,pairedAudit,pairedReport,verifyPaired,exportPaired,LIMIT,numeric,parse,prepare,metrics,match,groupStats,analyze,report,verify,exportGroups,exportRows,demo};});
