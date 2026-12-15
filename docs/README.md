@@ -15,6 +15,7 @@
 | Historical acceptance / 历史证据验收 | Two run exports, retrospective review, portable package and checks | [Acceptance](stage-30-report.md) |
 | Project cockpit / 科研项目驾驶舱 | Project-scoped criteria, decisions, run records and reference gaps | [Cockpit](stage-31-report.md) |
 | Publication figures / 论文图表 | Paired difference, editable appearance, SVG/CSV/LaTeX, frozen figure evidence | [Publication figures](stage-32-report.md) |
+| Evidence graph / 证据图谱 | Recorded references, historical assessments, source gaps and node tracing | [Evidence graph](stage-33-report.md) |
 | Failure subgroup search / 失效子群 | Truth, prediction, features, discovery/validation | [Data Studio](stage-15-report.md) |
 | Correction / 预测修复 | Truth, prediction, discovery/fit/test | [Frozen correction](stage-17-report.md), [statistical audit](stage-18-report.md) |
 | Code testing / 代码测试 | Trusted source, expected outputs or reference | [Code protocol](code-testing-protocol.md), [project workflow](stage-14-report.md) |
@@ -60,6 +61,6 @@ Column mapping is editable. IDs must be unique. Counts must be nonnegative integ
 | [06](stage-06-report.md) Design/SDK | [14](stage-14-report.md) Projects | [23](stage-23-report.md) Pipeline |
 | [07](stage-07-report.md) ML | [15](stage-15-report.md) Data | [24](stage-24-report.md) History |
 | [08](stage-08-report.md) Counterexamples | [16](stage-16-report.md) Repair | [25](stage-25-report.md) Paired |
-| [09](stage-09-report.md) Comparison | [17](stage-17-report.md) Correction · [18](stage-18-report.md) Inference | [26](stage-26-report.md) Shift · [27](stage-27-report.md) Robustness · [28](stage-28-report.md) Decisions · [29](stage-29-report.md) Packages · [30](stage-30-report.md) Acceptance · [31](stage-31-report.md) Cockpit · [32](stage-32-report.md) Figures |
+| [09](stage-09-report.md) Comparison | [17](stage-17-report.md) Correction · [18](stage-18-report.md) Inference | [26](stage-26-report.md) Shift · [27](stage-27-report.md) Robustness · [28](stage-28-report.md) Decisions · [29](stage-29-report.md) Packages · [30](stage-30-report.md) Acceptance · [31](stage-31-report.md) Cockpit · [32](stage-32-report.md) Figures · [33](stage-33-report.md) Graph |
 
 [Previous full English README](https://github.com/Lucian668/FailureAtlas/blob/03d3fb7ea1640f6dc84c2d776384a176efd35a5e/README.md) · [Previous Chinese README](https://github.com/Lucian668/FailureAtlas/blob/03d3fb7ea1640f6dc84c2d776384a176efd35a5e/README_CN.md) · [Previous roadmap](https://github.com/Lucian668/FailureAtlas/blob/03d3fb7ea1640f6dc84c2d776384a176efd35a5e/ROADMAP.md). Historical reports retain their original limits and test status; consult current CI and Pages runs for the latest deployment.
