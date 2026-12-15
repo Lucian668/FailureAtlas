@@ -14,6 +14,7 @@ This roadmap describes capabilities, not a fixed delivery schedule. Stage report
 | Evidence portability | Single-project SHA-256 packages, offline verification, additive import and research summary |
 | Project cockpit | Project-scoped research question, protocol review, decision status, execution records and reference gaps |
 | Scientific publication output | Paired difference, editable figure appearance, vector and table exports, recomputable figure evidence |
+| Evidence lineage | Project graph, historical review selection, explicit source references and missing/mismatch diagnostics |
 | Infrastructure | Bilingual Studio, browser-local project backups, CI, Pages deployment with live verification |
 
 ## Next priorities / 下一步
@@ -21,7 +22,7 @@ This roadmap describes capabilities, not a fixed delivery schedule. Stage report
 - **Robustness of mechanism evidence:** independent replication checks and uncertainty only with justified sampling units.
 - **Research delivery:** publication layout refinements, explicit provenance of external assets, selective export and privacy review.
 - **Real-case acceptance:** use existing frozen datasets and predictions; verify full workflows without modifying held-out protocols.
-- **Product consolidation:** improve project evidence relationships, paper-ready figures, accessibility and larger local archive capacity.
+- **Product consolidation:** improve archive capacity, accessibility, publication layout and selective sharing.
 
 ## Explicit non-goals / 当前边界
 
