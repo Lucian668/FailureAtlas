@@ -95,5 +95,25 @@ with sync_playwright() as p:
     assert restored['projects'][1]['items']==ledger['projects'][0]['items']
     assert restored['projects'][1]['id']!=ledger['projects'][0]['id']
     page.screenshot(path=str(DEST/'portable-evidence-en.png'),full_page=True)
+    # Cockpit is a read-only view of archived decisions, not a scientific score.
+    expect(page.locator('#project-cockpit .cockpit-metric strong')).to_have_text(['1','2','1','2'])
+    expect(page.locator('#project-cockpit .cockpit-question')).to_have_text('Does the original failure repeat?')
+    expect(page.locator('#cockpit-review .cockpit-status')).to_have_text(['Pass','Unknown'])
+    expect(page.locator('#cockpit-next h3')).to_have_text('Archived / stopped')
+    expect(page.locator('#project-cockpit .cockpit-run')).to_have_count(2)
+    page.locator('#cockpit-next').get_by_text('View recorded decision',exact=True).click()
+    assert page.locator('#decision-panel').evaluate('e=>e.open')
+    assert page.locator('#decision-history .decision-record').evaluate('e=>e.open')
+    page.locator('#cockpit-review .cockpit-links button').first.click()
+    assert page.evaluate('document.activeElement.closest(".artifact-row") !== null')
+    page.locator('#project-name').fill('Empty cockpit');page.locator('#project-form button').click()
+    expect(page.locator('#cockpit-next h3')).to_have_text('Define the research protocol')
+    expect(page.locator('#project-cockpit .cockpit-metric strong')).to_have_text(['0','0','0','0'])
+    expect(page.locator('#cockpit-picker-wrap')).to_be_hidden()
+    page.locator('#active-project').select_option(restored['projects'][1]['id'])
+    expect(page.locator('#cockpit-review .cockpit-status')).to_have_text(['Pass','Unknown'])
+    page.locator('#project-cockpit').scroll_into_view_if_needed()
+    page.screenshot(path=str(DEST/'cockpit-en.png'),full_page=True)
+
     page.set_viewport_size({'width':390,'height':844});page.locator('#language').select_option('zh');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(DEST/'projects-mobile.png'),full_page=True)
     assert not errors,errors;browser.close();print('PASS: real differential reduction, replay, linked graph, immutable project artifacts, same-suite regression, backup, project isolation, restore without execution, bilingual mobile')

@@ -95,3 +95,29 @@ test('historical acceptance CLI packages two inert run exports and rejects unexp
  await assert.rejects(accept(a,b,wrong,missing),/Expected difference not reproduced/);assert.equal(fs.existsSync(missing),false);
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
+
+test('cockpit separates unassessed criteria, recorded unknowns and archived decisions',()=>{
+ const a=ledger(),initial=P.cockpit(a.projects[0]);
+ assert.equal(initial.next,'assess');assert.deepEqual(initial.counts,{pass:0,fail:0,unknown:0,unassessed:2});
+ const b=P.add(a,'p1',decisionItem),c=P.cockpit(b.projects[0]);
+ assert.equal(c.next,'archive');assert.equal(c.decision.id,'decision-1');assert.deepEqual(c.counts,{pass:1,fail:0,unknown:1,unassessed:0});assert.equal(c.criteria[0].evidence[0].id,'evidence-1');
+ assert.equal(c.groups.reduce((s,g)=>s+g.count,0),c.artifacts);assert.equal(P.cockpit(null),null);
+ const second={...protocolItem,id:'protocol-2',name:'New hypothesis',data:{...protocolItem.data,question:'New question?',criteria:['Different criterion']}};
+ const newer=P.add(b,'p1',second);
+ assert.equal(P.cockpit(newer.projects[0]).next,'assess');
+ assert.equal(P.cockpit(newer.projects[0],'protocol-1').next,'archive');
+ assert.equal(P.cockpit(newer.projects[0],'nonexistent').protocol.id,'protocol-2');
+});
+test('cockpit uses archive order, not timestamps; remains project-scoped and read-only',()=>{
+ let a=P.add(ledger(),'p1',decisionItem);
+ const d={...decisionItem,id:'decision-2',date:'2025-01-01T00:00:00Z',data:{...decisionItem.data,verdict:'revise',rationale:'New archived review'}};
+ a=P.add(a,'p1',d);const before=JSON.stringify(a),c=P.cockpit(a.projects[0],'protocol-1');
+ assert.equal(c.decision.id,'decision-2');assert.equal(c.next,'review');assert.equal(JSON.stringify(a),before);
+ const b=P.create(a,'p2','Other project',date);assert.equal(P.cockpit(b.projects[1]).next,'protocol');assert.equal(P.cockpit(b.projects[1]).artifacts,0);assert.equal(P.cockpit(b.projects[1],'protocol-1').protocol,null);
+});
+test('cockpit flags dangling notebook references and reports archived run outcomes without execution',()=>{
+ const notebook={schema:'fa-notebook-1',title:'Missing',cells:[{id:'c1',kind:'evidence',source:'Evidence',asset:'missing'}]};
+ const r={schema:'fa-notebook-run-1',plan:{schema:'fa-run-plan-1',title:'Run',shared:false,steps:[{id:'c1',index:1,source:'throw Error("do not execute")',language:'javascript',timeout:2000,asset:null,input:'',execution:'independent'}]},status:'completed',entries:[{id:'c1',index:1,status:'ok',observation:{status:'ok',stdout:'1',stderr:'',error:'',duration:1}}],verified:false,startedAt:date,finishedAt:date};
+ let a=P.add(make(),'p1',{id:'n1',date,name:'Missing',kind:'notebook',data:notebook});a=P.add(a,'p1',{id:'run1',date,name:'Run',kind:'notebook-run',data:r});
+ const c=P.cockpit(a.projects[0]);assert.deepEqual(c.missing,[{notebookId:'n1',cellId:'c1',assetId:'missing'}]);assert.equal(c.runs[0].ok,1);assert.equal(c.runs[0].total,1);assert.equal(c.runs[0].status,'completed');
+});

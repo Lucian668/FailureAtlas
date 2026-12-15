@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-alpha.15 — project research cockpit (Stages 30–31)
+
+- Historical run acceptance CLI and reference-preserving evidence checks.
+- Project-specific research question, protocol selection, criterion states, recorded decision and execution history.
+- Evidence navigation, unresolved Notebook references, responsive bilingual layout and overview project entry.
+- [Release notes](docs/releases/v0.2.0-alpha.15.md).
+
 ## 0.2.0-alpha.14 — portable research evidence (Stage 29)
 
 - SHA-256 single-project evidence packages, validation grades and reference checks.
