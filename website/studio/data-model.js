@@ -38,4 +38,39 @@ function csvCell(v){v=String(v??'');if(/^(?:[\s\uFEFF]*[=+\-@]|[\t\r\n])/.test(v
 function exportGroups(r){const cols=['rule','score','discovery_n','discovery_mae','discovery_excess','validation_n','validation_mae','validation_excess','validation_status'];return [cols.join(','),...r.groups.map(g=>[g.rule.map(a=>a.field+' '+({eq:'=',le:'<=',gt:'>'}[a.op])+' '+a.value).join(' AND '),g.score,g.discovery.n,g.discovery.mae,g.discovery.excess,g.validation.n,g.validation.mae,g.validation.excess,g.status].map(csvCell).join(','))].join('\n')+'\n';}
 function demo(){const lines=['split,region,temperature,signal,truth,prediction'];let seed=20261214;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};for(const part of ['discovery','validation'])for(let i=0;i<240;i++){const region=['north','south','west'][Math.floor(rnd()*3)],temperature=10+Math.floor(rnd()*31),signal=Math.floor(rnd()*101),truth=30+Math.floor(rnd()*71),error=(region==='south'&&temperature>25?18:2)+Math.floor(rnd()*5)/2,sign=rnd()<.5?1:-1;lines.push([part,region,temperature,signal,truth,truth+sign*error].join(','));}return lines.join('\n')+'\n';}
 function exportRows(table,rows){return [['row_id',...table.headers,'absolute_error'].map(csvCell).join(','),...rows.map(r=>[r.id,...r.raw,r.loss].map(csvCell).join(','))].join('\n')+'\n';}
-return {LIMIT,numeric,parse,prepare,metrics,match,groupStats,analyze,report,verify,exportGroups,exportRows,demo};});
+
+/* Paired observations: one row per stable sample ID, common truth, no imputation. */
+const transitions=['stable-correct','repaired','introduced','persistent'];
+function pairedAudit(text,delimiter,c){
+ const {headers,rows}=parse(text,delimiter);
+ const fields=[c?.id,c?.truth,c?.baseline,c?.candidate,...(c?.group?[c.group]:[])];
+ if(!c||fields.some(f=>!headers.includes(f))||new Set(fields).size!==fields.length||!['classification','regression'].includes(c.mode)||!Number.isFinite(c.tolerance)||c.tolerance<0||c.tolerance>1e9||c.mode==='classification'&&c.tolerance!==0)throw Error('Invalid paired audit configuration');
+ const config={id:c.id,truth:c.truth,baseline:c.baseline,candidate:c.candidate,group:c.group||null,mode:c.mode,tolerance:c.tolerance};
+ const [ii,ti,bi,ci,gi]=fields.map(f=>headers.indexOf(f)),seen=new Set(),samples=[],excluded=[];
+ const empty=x=>x.trim()==='';
+ for(const [index,r] of rows.entries()){
+  const id=r[ii];if(empty(id)||id.length>200||seen.has(id))throw Error('Missing, oversized or duplicate sample ID at row '+(index+1));seen.add(id);
+  const raw=[r[ti],r[bi],r[ci]],vals=c.mode==='regression'?raw.map(numeric):raw;
+  const invalid=raw.map((v,i)=>empty(v)||vals[i]===null);
+  const group=gi===undefined?null:empty(r[gi])?null:r[gi];
+  if(invalid.some(Boolean)){excluded.push({id,row:index+1,reason:invalid.map((v,i)=>v?['truth','baseline','candidate'][i]:null).filter(Boolean).join('+')});continue;}
+  const [truth,baseline,candidate]=vals;
+  const lossA=c.mode==='regression'?Math.abs(baseline-truth):Number(baseline!==truth),lossB=c.mode==='regression'?Math.abs(candidate-truth):Number(candidate!==truth);
+  const a=lossA>c.tolerance,b=lossB>c.tolerance,status=a?(b?'persistent':'repaired'):(b?'introduced':'stable-correct');
+  samples.push({id,row:index+1,group,truth,baseline,candidate,lossA,lossB,delta:lossB-lossA,status});
+ }
+ if(!samples.length)throw Error('No valid paired samples');
+ function summary(list){
+  const counts=Object.fromEntries(transitions.map(k=>[k,0]));let a=0,b=0;
+  for(const s of list){counts[s.status]++;a+=s.lossA;b+=s.lossB;}
+  const n=list.length,baseErrors=counts.repaired+counts.persistent,candidateErrors=counts.introduced+counts.persistent;
+  return {n,counts,baseErrors,candidateErrors,baseRate:baseErrors/n,candidateRate:candidateErrors/n,deltaRate:(candidateErrors-baseErrors)/n,lossA:a/n,lossB:b/n,deltaLoss:(b-a)/n};
+ }
+ const map=new Map();if(config.group)for(const s of samples){if(!map.has(s.group))map.set(s.group,[]);map.get(s.group).push(s);}
+ const groups=[...map].map(([group,list])=>({group,...summary(list)})).sort((a,b)=>b.n-a.n||String(a.group).localeCompare(String(b.group),'en'));
+ return {schema:'fa-paired-result-1',config,total:rows.length,eligible:samples.length,excluded,summary:summary(samples),groups,samples};
+}
+function pairedReport(text,delimiter,config){return {schema:'fa-paired-report-1',text,delimiter,result:pairedAudit(text,delimiter,config)};}
+function verifyPaired(r){if(r?.schema!=='fa-paired-report-1')throw Error('Invalid paired report');const clean=pairedReport(r.text,r.delimiter,r.result?.config);if(JSON.stringify(clean.result)!==JSON.stringify(r.result))throw Error('Paired report does not reproduce');return clean;}
+function exportPaired(r){return [['sample_id','source_row','group','truth','baseline','candidate','baseline_loss','candidate_loss','delta_loss','transition'].map(csvCell).join(','),...r.samples.map(s=>[s.id,s.row,s.group,s.truth,s.baseline,s.candidate,s.lossA,s.lossB,s.delta,s.status].map(csvCell).join(','))].join('\n')+'\n';}
+return {pairedAudit,pairedReport,verifyPaired,exportPaired,LIMIT,numeric,parse,prepare,metrics,match,groupStats,analyze,report,verify,exportGroups,exportRows,demo};});
