@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-alpha.14 — portable research evidence (Stage 29)
+
+- SHA-256 single-project evidence packages, validation grades and reference checks.
+- Verification preview, non-destructive project import and digest-bound Markdown research summary.
+- Offline Node verification command, optional trusted digest, and concise bilingual documentation.
+- [Release notes](docs/releases/v0.2.0-alpha.14.md).
+
 ## 0.2.0-alpha.13 — mechanism robustness and research judgment (Stages 27–28)
 
 - Fixed-support omission diagnostics with coverage gates and influential stratum IDs.
