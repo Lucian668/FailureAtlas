@@ -111,4 +111,29 @@ function shiftAudit(text,delimiter,c){
 function shiftReport(text,delimiter,config){return {schema:'fa-shift-report-1',text,delimiter,result:shiftAudit(text,delimiter,config)};}
 function verifyShift(r){if(r?.schema!=='fa-shift-report-1')throw Error('Invalid shift report');const clean=shiftReport(r.text,r.delimiter,r.result?.config);if(JSON.stringify(clean.result)!==JSON.stringify(r.result))throw Error('Shift report does not reproduce');return clean;}
 function exportShift(r){const keys=['id','row','nA','eA','nB','eB','rateA','rateB','supported','p','q','w','composition','conditional'];return [keys.join(','),...r.strata.map(s=>keys.map(k=>csvCell(s[k])).join(','))].join('\n')+'\n';}
-return {shiftAudit,shiftReport,verifyShift,exportShift,pairedAudit,pairedReport,verifyPaired,exportPaired,LIMIT,numeric,parse,prepare,metrics,match,groupStats,analyze,report,verify,exportGroups,exportRows,demo};});
+
+/* Fixed-support deletion diagnostic. Existing v1 shift reports remain unchanged. */
+function shiftSensitivity(report){
+ const source=verifyShift(report),r=source.result,s=r.strata.filter(x=>x.supported);
+ const baseline={commonGap:r.commonGap,composition:r.composition,conditional:r.conditional,gate:r.support.gate};
+ const keys=['commonGap','composition','conditional'],cases=[],sign=x=>Math.abs(x)<=1e-12?0:Math.sign(x);
+ const sumA=s.reduce((n,x)=>n+x.eA,0),sumB=s.reduce((n,x)=>n+x.eB,0);
+ const weightedA=s.reduce((n,x)=>n+x.nA*(x.rateB-x.rateA),0),weightedB=s.reduce((n,x)=>n+x.nB*(x.rateB-x.rateA),0);
+ for(const x of s){
+  const nA=r.support.nA-x.nA,nB=r.support.nB-x.nB,coverageA=nA/r.totals.nA,coverageB=nB/r.totals.nB;
+  const valid=nA>0&&nB>0,gate=valid&&coverageA>=r.config.minCoverage&&coverageB>=r.config.minCoverage?'pass':'insufficient';
+  let commonGap=null,conditional=null,composition=null,deltaConditional=null,signChanged=null;
+  if(valid){
+   commonGap=(sumB-x.eB)/nB-(sumA-x.eA)/nA;
+   const d=x.rateB-x.rateA;
+   conditional=((weightedA-x.nA*d)/nA+(weightedB-x.nB*d)/nB)/2;
+   composition=commonGap-conditional;deltaConditional=conditional-r.conditional;signChanged=sign(conditional)!==sign(r.conditional);
+  }
+  cases.push({omitted:x.id,nA,nB,coverageA,coverageB,gate,commonGap,composition,conditional,deltaConditional,signChanged});
+ }
+ const summarize=list=>Object.fromEntries(keys.map(k=>{let min=Infinity,max=-Infinity,minOmitted=null,maxOmitted=null;for(const x of list){if(x[k]===null)continue;if(x[k]<min){min=x[k];minOmitted=x.omitted;}if(x[k]>max){max=x[k];maxOmitted=x.omitted;}}return [k,min===Infinity?null:{min,max,minOmitted,maxOmitted}];}));
+ const estimable=cases.filter(x=>x.conditional!==null),passing=estimable.filter(x=>x.gate==='pass');
+ return {schema:'fa-shift-sensitivity-1',method:'leave-one-supported-stratum-out',source,baseline,counts:{supported:s.length,estimable:estimable.length,passing:passing.length,signChanged:estimable.filter(x=>x.signChanged).length,passingSignChanged:passing.filter(x=>x.signChanged).length},ranges:summarize(estimable),passingRanges:summarize(passing),cases};
+}
+function exportShiftSensitivity(r){const keys=['omitted','nA','nB','coverageA','coverageB','gate','commonGap','composition','conditional','deltaConditional','signChanged'];return [keys.join(','),...r.cases.map(s=>keys.map(k=>csvCell(s[k])).join(','))].join('\n')+'\n';}
+return {shiftSensitivity,exportShiftSensitivity,shiftAudit,shiftReport,verifyShift,exportShift,pairedAudit,pairedReport,verifyPaired,exportPaired,LIMIT,numeric,parse,prepare,metrics,match,groupStats,analyze,report,verify,exportGroups,exportRows,demo};});
