@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-alpha.13 — mechanism robustness and research judgment (Stages 27–28)
+
+- Fixed-support omission diagnostics with coverage gates and influential stratum IDs.
+- Immutable research protocols, explicit criterion assessments, decision history and protected evidence references.
+- Notebook evidence links and synchronized bilingual documentation.
+- [Release notes](docs/releases/v0.2.0-alpha.13.md).
+
 ## 0.2.0-alpha.12 — integrated research evidence (Stages 22–26)
 
 - Notebook readiness audit, sequential fresh-session execution, failure/cancellation handling.

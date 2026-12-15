@@ -15,11 +15,11 @@ An open-source research workbench for mathematical counterexamples, algorithmic 
 | Workspace | Research task |
 | --- | --- |
 | [Research Notebook](https://lucian668.github.io/FailureAtlas/studio/#notebook) | Share datasets across text, LaTeX, code and scientific charts. Execute cells in order, archive runs and compare recorded metrics. |
-| [Data Studio](https://lucian668.github.io/FailureAtlas/studio/#data) | Discover high-error subgroups, inspect repaired/new/persistent failures, and decompose cross-domain error gaps on common support. |
+| [Data Studio](https://lucian668.github.io/FailureAtlas/studio/#data) | Discover high-error subgroups, inspect repaired/new/persistent failures, and decompose cross-domain error gaps on common support and check omission sensitivity. |
 | [Prediction correction](https://lucian668.github.io/FailureAtlas/studio/#correction) | Freeze discovery rules, fit bounded corrections and evaluate a final holdout with paired/group bootstrap. |
 | [Code testing](https://lucian668.github.io/FailureAtlas/studio/#code) | Execute trusted JS, TS or Python; compare expected/reference outputs, generate stress cases and minimize supported failure witnesses. |
 | [Certification & repair](https://lucian668.github.io/FailureAtlas/studio/#repair) | Explore exact bounds for supported quadratic models, reliable regions and minimum-cost feasible interventions. |
-| [My projects](https://lucian668.github.io/FailureAtlas/studio/#projects) | Reopen saved experiments, compare snapshots and export local project backups. |
+| [My projects](https://lucian668.github.io/FailureAtlas/studio/#projects) | Freeze research protocols, record evidence-linked decisions, reopen experiments and back up projects. |
 
 The [experiment library](https://lucian668.github.io/FailureAtlas/index.html#directory) also includes numerical analysis, optimization, statistics, finite counterexamples, dynamics, ML robustness and a curated mechanism graph.
 
