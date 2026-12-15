@@ -10,7 +10,12 @@ html=html.replace('<head>','<head><base href="https://failureatlas.test/studio/"
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.set_content(html);page.locator('#language').select_option('zh')
+    # Route the exact offline fixture through a trustworthy HTTPS origin.
+    # about:blank + set_content does not expose SubtleCrypto in Chromium.
+    page.route('https://failureatlas.test/studio/',lambda route:route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html))
+    page.goto('https://failureatlas.test/studio/',wait_until='domcontentloaded')
+    assert page.evaluate('window.isSecureContext && !!crypto.subtle'), 'Evidence export requires a real secure-context WebCrypto implementation'
+    page.locator('#language').select_option('zh')
     page.locator('nav a[href="#projects"]').click();expect(page.locator('#projects')).to_be_visible();page.locator('#project-name').fill('整数求和算法审计');page.locator('#project-form button').click();expect(page.locator('#project-title')).to_have_text('整数求和算法审计')
     page.locator('nav a[href="#code"]').click();page.locator('#judge-mode').select_option('reference');page.locator('#project-save-suite').click();page.locator('#run').click();expect(page.locator('#run')).to_be_enabled(timeout=20000);expect(page.locator('#result-rows')).to_contain_text('错误答案');page.locator('#project-save-report').click()
     page.locator('#reduce-start').click();expect(page.locator('#reduce-use')).to_be_enabled(timeout=45000);expect(page.locator('#reduce-input')).to_have_text('1\n-1\n');expect(page.locator('#reduce-expected')).to_have_text('-1\n');expect(page.locator('#reduce-actual')).to_have_text('0\n')
