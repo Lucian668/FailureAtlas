@@ -18,7 +18,7 @@
 | [预测模型修复](https://lucian668.github.io/FailureAtlas/studio/#correction) | 冻结发现规则、拟合有界校正，在最终测试集进行配对或分组 Bootstrap 审计。 |
 | [代码测试](https://lucian668.github.io/FailureAtlas/studio/#code) | 运行可信 JS、TS、Python，进行期望输出与参考实现差分测试、压力测试及受限反例缩减。 |
 | [失效认证与修复](https://lucian668.github.io/FailureAtlas/studio/#repair) | 对支持的二次模型探索可靠区域、严格成本界与可行干预。 |
-| [我的项目](https://lucian668.github.io/FailureAtlas/studio/#projects) | 冻结研究协议、记录关联证据的科研裁决、恢复历史实验及导出项目备份。 |
+| [我的项目](https://lucian668.github.io/FailureAtlas/studio/#projects) | 冻结研究协议、记录关联证据的科研裁决、恢复历史实验及导出可校验的单项目证据包。 |
 
 [实验资源库](https://lucian668.github.io/FailureAtlas/index.html#directory)保留数值分析、优化、统计、有限数学反例、动力系统、机器学习鲁棒性与机理图谱。
 

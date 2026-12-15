@@ -53,4 +53,60 @@ function add(state,id,v){const x=clone(state),p=x.projects.find(p=>p.id===id);if
 function remove(state,pid,iid){const x=clone(state),p=x.projects.find(p=>p.id===pid);if(!p)throw Error('Unknown project');if(p.items.some(i=>i.kind==='notebook'&&i.id!==iid&&i.data.cells.some(c=>c.asset===iid)))throw Error('Asset is referenced by a saved notebook; remove the notebook snapshot first');if(p.items.some(i=>i.kind==='decision'&&i.id!==iid&&(i.data.protocolId===iid||i.data.assessments.some(a=>a.evidence.includes(iid)))))throw Error('Artifact is referenced by a research decision; remove the decision first');p.items=p.items.filter(i=>i.id!==iid);return validate(x);}
 function rename(state,id,title){const x=clone(state),p=x.projects.find(p=>p.id===id);if(!p)throw Error('Unknown project');p.name=name(title);return validate(x);}
 function removeProject(state,id){const x=clone(state);x.projects=x.projects.filter(p=>p.id!==id);if(x.active===id)x.active=x.projects[0]?.id||null;return validate(x);}
-return {KEY,MAX_BYTES,protocol,decision,evidenceKinds,empty,validate,load,save,create,add,remove,rename,removeProject,item};});
+
+/* Portable single-project evidence. SHA-256 detects changes, not authorship. */
+function canonical(x,depth=0){
+ if(depth>100)throw Error('Evidence nesting limit');
+ if(x===null||typeof x==='boolean'||typeof x==='string'||typeof x==='number'&&Number.isFinite(x))return JSON.stringify(x);
+ if(Array.isArray(x))return '['+x.map(v=>canonical(v,depth+1)).join(',')+']';
+ if(x&&typeof x==='object')return '{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canonical(x[k],depth+1)).join(',')+'}';
+ throw Error('Non-JSON evidence value');
+}
+async function sha256(x,crypto=globalThis.crypto){
+ if(!crypto?.subtle)throw Error('SHA-256 unavailable; use HTTPS or localhost');
+ const bytes=new TextEncoder().encode(canonical(x)),buffer=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(buffer),v=>v.toString(16).padStart(2,'0')).join('');
+}
+function portableProject(p){
+ const clean=project(p);
+ // Notebook links must resolve for a portable package. Run plans carry frozen input text.
+ for(const a of clean.items.filter(a=>a.kind==='notebook'))for(const c of a.data.cells)if(c.asset)N.asset(c,clean.items);
+ if(JSON.stringify(clean).length>MAX_BYTES)throw Error('Project size limit');
+ return clean;
+}
+const grade=k=>['data','paired','shift','repair','correction','inference'].includes(k)?'recomputed-report':['report','reduction'].includes(k)?'record-consistency':k==='notebook-run'?'historical-observation':k==='protocol'||k==='decision'?'researcher-assertion':'structural-only';
+async function evidencePackage(p,exportedAt,crypto=globalThis.crypto){
+ if(!dateOK(exportedAt))throw Error('Invalid export date');
+ const clean=portableProject(p);
+ const entries=await Promise.all(clean.items.map(async a=>({id:a.id,kind:a.kind,grade:grade(a.kind),sha256:await sha256(a,crypto)})));
+ const payload={schema:'fa-evidence-package-1',hashFormat:'sha256-canonical-json-v1',exportedAt,project:clean,manifest:entries};
+ return {...payload,sha256:await sha256(payload,crypto)};
+}
+async function verifyPackage(v,crypto=globalThis.crypto){
+ if(v?.schema!=='fa-evidence-package-1'||v.hashFormat!=='sha256-canonical-json-v1'||!dateOK(v.exportedAt)||!Array.isArray(v.manifest)||v.manifest.length>MAX_ITEMS||typeof v.sha256!=='string'||!/^[0-9a-f]{64}$/.test(v.sha256))throw Error('Invalid evidence package');
+ if(JSON.stringify(v).length>MAX_BYTES+20000)throw Error('Evidence package size limit');
+ const {sha256:hash,...payload}=v;
+ if(await sha256(payload,crypto)!==hash)throw Error('Package digest mismatch');
+ const clean=await evidencePackage(v.project,v.exportedAt,crypto);
+ if(canonical(clean)!==canonical(v))throw Error('Manifest or normalized evidence mismatch');
+ return clean;
+}
+async function importPackage(state,v,newId,crypto=globalThis.crypto){
+ const clean=await verifyPackage(v,crypto),x=clone(state);
+ if(!idOK(newId)||x.projects.some(p=>p.id===newId))throw Error('New project ID must be unique');
+ x.projects.push({...clean.project,id:newId});x.active=newId;return validate(x);
+}
+function packageSummary(v){
+ const p=v.project,byId=new Map(p.items.map(a=>[a.id,a]));
+ // Escape Markdown punctuation and HTML metacharacters in user text.
+ const text=x=>String(x??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\\`*_{}\[\]#|!~()]/g,ch=>'\\'+ch).replace(/\r?\n/g,' ');
+ const lines=['# Research evidence summary','', '**Project:** '+text(p.name),'**Exported:** '+text(v.exportedAt),'**Package SHA-256:** '+v.sha256,'','This index is descriptive. Hashes detect changes relative to a trusted copy; they do not establish authorship, execution, preregistration or scientific validity. Review confidential inputs before sharing.','','## Evidence inventory',''];
+ for(const a of v.manifest)lines.push('- '+text(byId.get(a.id).name)+' — '+text(a.kind)+' / '+text(a.grade)+' — ID: '+text(a.id)+' — SHA-256: '+a.sha256);
+ for(const a of p.items.filter(a=>a.kind==='decision')){
+  const d=a.data,q=byId.get(d.protocolId).data;
+  lines.push('','## Research decision: '+text(a.name),'','**Timing (self-declared):** '+text(q.timing),'**Question:** '+text(q.question),'**Cohort:** '+text(q.cohort),'**Explanation A:** '+text(q.hypothesisA),'**Explanation B:** '+text(q.hypothesisB),'**Decision:** '+text(d.verdict),'**Rationale:** '+text(d.rationale),'','### Criteria','');
+  d.assessments.forEach((r,i)=>lines.push('- '+text(q.criteria[i])+' — '+text(r.status)+': '+text(r.reason)+'; evidence IDs: '+(r.evidence.map(text).join(', ')||'none')));
+ }
+ return lines.join('\n')+'\n';
+}
+return {KEY,MAX_BYTES,canonical,sha256,evidencePackage,verifyPackage,importPackage,packageSummary,protocol,decision,evidenceKinds,empty,validate,load,save,create,add,remove,rename,removeProject,item};});

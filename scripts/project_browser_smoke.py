@@ -10,7 +10,12 @@ html=html.replace('<head>','<head><base href="https://failureatlas.test/studio/"
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
     page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.set_content(html);page.locator('#language').select_option('zh')
+    # Route the exact offline fixture through a trustworthy HTTPS origin.
+    # about:blank + set_content does not expose SubtleCrypto in Chromium.
+    page.route('https://failureatlas.test/studio/',lambda route:route.fulfill(status=200,content_type='text/html; charset=utf-8',body=html))
+    page.goto('https://failureatlas.test/studio/',wait_until='domcontentloaded')
+    assert page.evaluate('window.isSecureContext && !!crypto.subtle'), 'Evidence export requires a real secure-context WebCrypto implementation'
+    page.locator('#language').select_option('zh')
     page.locator('nav a[href="#projects"]').click();expect(page.locator('#projects')).to_be_visible();page.locator('#project-name').fill('整数求和算法审计');page.locator('#project-form button').click();expect(page.locator('#project-title')).to_have_text('整数求和算法审计')
     page.locator('nav a[href="#code"]').click();page.locator('#judge-mode').select_option('reference');page.locator('#project-save-suite').click();page.locator('#run').click();expect(page.locator('#run')).to_be_enabled(timeout=20000);expect(page.locator('#result-rows')).to_contain_text('错误答案');page.locator('#project-save-report').click()
     page.locator('#reduce-start').click();expect(page.locator('#reduce-use')).to_be_enabled(timeout=45000);expect(page.locator('#reduce-input')).to_have_text('1\n-1\n');expect(page.locator('#reduce-expected')).to_have_text('-1\n');expect(page.locator('#reduce-actual')).to_have_text('0\n')
@@ -67,5 +72,28 @@ with sync_playwright() as p:
     page.once('dialog',lambda d:d.accept());page.locator('#archive-file').set_input_files({'name':'ledger.json','mimeType':'application/json','buffer':json.dumps(ledger).encode()})
     expect(page.locator('#decision-history .decision-record')).to_have_count(1)
     page.screenshot(path=str(DEST/'research-ledger-en.png'),full_page=True)
+    # Portable project export: verify exact digest, reject a changed artifact, import without overwriting.
+    page.locator('#package-panel > summary').click()
+    with page.expect_download() as dl: page.locator('#package-export').click()
+    package=json.loads(Path(dl.value.path()).read_text())
+    assert package['schema']=='fa-evidence-package-1' and len(package['manifest'])==6
+    assert package['project']==ledger['projects'][0]
+    with page.expect_download() as dl: page.locator('#package-summary').click()
+    assert package['sha256'] in Path(dl.value.path()).read_text()
+    bad=json.loads(json.dumps(package));bad['project']['name']='Changed'
+    page.locator('#package-file').set_input_files({'name':'tampered.json','mimeType':'application/json','buffer':json.dumps(bad).encode()})
+    expect(page.locator('#package-upload')).to_be_enabled()
+    expect(page.locator('#package-import')).to_be_disabled()
+    page.locator('#package-file').set_input_files({'name':'evidence.json','mimeType':'application/json','buffer':json.dumps(package).encode()})
+    expect(page.locator('#package-import')).to_be_enabled()
+    expect(page.locator('#package-preview')).to_contain_text(package['sha256'])
+    page.locator('#package-import').click();expect(page.locator('#project-count')).to_have_text('2/12')
+    expect(page.locator('#artifact-list .artifact-row')).to_have_count(6)
+    expect(page.locator('#decision-history .decision-record')).to_have_count(1)
+    with page.expect_download() as dl: page.locator('#archive-export').click()
+    restored=json.loads(Path(dl.value.path()).read_text());assert restored['projects'][0]==ledger['projects'][0]
+    assert restored['projects'][1]['items']==ledger['projects'][0]['items']
+    assert restored['projects'][1]['id']!=ledger['projects'][0]['id']
+    page.screenshot(path=str(DEST/'portable-evidence-en.png'),full_page=True)
     page.set_viewport_size({'width':390,'height':844});page.locator('#language').select_option('zh');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(DEST/'projects-mobile.png'),full_page=True)
     assert not errors,errors;browser.close();print('PASS: real differential reduction, replay, linked graph, immutable project artifacts, same-suite regression, backup, project isolation, restore without execution, bilingual mobile')

@@ -33,3 +33,50 @@ test('protocol validation and same-project evidence links reject malformed recor
  const a=P.create(ledger(),'p2','Other project',date);assert.throws(()=>P.add(a,'p2',decisionItem),/same project/);
  const d=structuredClone(decisionItem);d.data.assessments[0].evidence=['protocol-1'];assert.throws(()=>P.add(ledger(),'p1',d),/supported evidence kind/);
 });
+
+const {webcrypto}=require('node:crypto');
+test('portable evidence package hashes canonical content and preserves links on additive import',async()=>{
+ const p=P.add(ledger(),'p1',decisionItem),source=p.projects[0];
+ const pkg=await P.evidencePackage(source,date,webcrypto);
+ assert.equal(pkg.manifest.length,3);assert.match(pkg.sha256,/^[0-9a-f]{64}$/);
+ assert.equal(pkg.manifest.find(m=>m.id==='decision-1').grade,'researcher-assertion');
+ assert.deepEqual(await P.verifyPackage(pkg,webcrypto),pkg);
+ const before=JSON.stringify(p),next=await P.importPackage(p,pkg,'copy',webcrypto);
+ assert.equal(JSON.stringify(p),before);assert.equal(next.projects.length,2);assert.equal(next.active,'copy');
+ assert.deepEqual(next.projects[1].items,source.items);
+ assert.throws(()=>P.remove(next,'copy','evidence-1'),/referenced/);
+ await assert.rejects(P.importPackage(p,pkg,'p1',webcrypto),/unique/);
+ assert.match(P.packageSummary(pkg),/Independent repeat — unknown/);
+ assert.ok(P.packageSummary(pkg).includes(pkg.sha256));
+ assert.equal(await P.sha256({b:2,a:1},webcrypto),await P.sha256({a:1,b:2},webcrypto));
+ // Known SHA-256 of the UTF-8 canonical JSON literal null.
+ assert.equal(await P.sha256(null,webcrypto),'74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b');
+});
+test('tampered packages reject even when a changed manifest is rehashed',async()=>{
+ const pkg=await P.evidencePackage(P.add(ledger(),'p1',decisionItem).projects[0],date,webcrypto);
+ const bad=structuredClone(pkg);bad.project.items[0].data.rationale='Changed';
+ await assert.rejects(P.verifyPackage(bad,webcrypto),/digest mismatch/);
+ const altered=structuredClone(pkg);altered.manifest[0].grade='recomputed-report';const {sha256,...payload}=altered;altered.sha256=await P.sha256(payload,webcrypto);
+ await assert.rejects(P.verifyPackage(altered,webcrypto),/Manifest or normalized/);
+ const broken=structuredClone(pkg);broken.project.items=broken.project.items.filter(a=>a.id!=='evidence-1');const {sha256:old,...b}=broken;broken.sha256=await P.sha256(b,webcrypto);
+ await assert.rejects(P.verifyPackage(broken,webcrypto),/same project/);
+});
+test('portable packages reject unresolved notebook references without invalidating old archives',async()=>{
+ const n={schema:'fa-notebook-1',title:'Notebook',cells:[{id:'c1',kind:'evidence',asset:'missing',source:'evidence'}]};
+ const a=P.add(make(),'p1',{id:'n1',date,name:'Notebook',kind:'notebook',data:n});
+ assert.equal(P.validate(a).projects[0].items.length,1);
+ await assert.rejects(P.evidencePackage(a.projects[0],date,webcrypto),/asset is missing/);
+ const b=P.add(P.add(ledger(),'p1',decisionItem),'p1',{id:'n1',date,name:'Notebook',kind:'notebook',data:{...n,cells:[{...n.cells[0],asset:'decision-1'}]}});
+ const pkg=await P.evidencePackage(b.projects[0],date,webcrypto);
+ assert.deepEqual((await P.importPackage(P.empty(),pkg,'copy',webcrypto)).projects[0].items,b.projects[0].items);
+});
+test('offline CLI verifies a package and refuses a mismatched trusted digest',async()=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{spawnSync}=require('node:child_process'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'fa-evidence-'));
+ try{
+  const pkg=await P.evidencePackage(P.add(ledger(),'p1',decisionItem).projects[0],date,webcrypto),file=path.join(dir,'evidence.json');fs.writeFileSync(file,JSON.stringify(pkg));
+  const cli=path.resolve(__dirname,'../scripts/verify_evidence.cjs');
+  let run=spawnSync(process.execPath,[cli,file,'--expected-sha256='+pkg.sha256],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);assert.equal(JSON.parse(run.stdout).sha256,pkg.sha256);
+  run=spawnSync(process.execPath,[cli,file,'--summary'],{encoding:'utf8'});assert.equal(run.status,0,run.stderr);assert.ok(run.stdout.includes(pkg.sha256));
+  run=spawnSync(process.execPath,[cli,file,'--expected-sha256='+'0'.repeat(64)],{encoding:'utf8'});assert.notEqual(run.status,0);assert.match(run.stderr,/Trusted digest/);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
