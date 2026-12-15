@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-alpha.16 — publication figures (Stage 32)
+
+- Paired difference chart with descriptive limits and complete-pair provenance.
+- Shared SVG renderer, editable appearance, neutral vector export, CSV and LaTeX booktabs tables.
+- Recomputable frozen figure assets integrated with projects and evidence links.
+- [Release notes](docs/releases/v0.2.0-alpha.16.md).
+
 ## 0.2.0-alpha.15 — project research cockpit (Stages 30–31)
 
 - Historical run acceptance CLI and reference-preserving evidence checks.
