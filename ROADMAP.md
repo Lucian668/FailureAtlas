@@ -11,12 +11,13 @@ This roadmap describes capabilities, not a fixed delivery schedule. Stage report
 | Research judgment | Frozen protocols, explicit criterion assessments and evidence-linked decisions |
 | Intervention | Frozen three-way prediction correction, paired/group bootstrap; bounded quadratic repair |
 | Mathematical exploration | Reference experiments, curated finite counterexamples, boundary certification, reliability comparisons and mechanism graph |
+| Evidence portability | Single-project SHA-256 packages, offline verification, additive import and research summary |
 | Infrastructure | Bilingual Studio, browser-local project backups, CI, Pages deployment with live verification |
 
 ## Next priorities / 下一步
 
 - **Robustness of mechanism evidence:** independent replication checks and uncertainty only with justified sampling units.
-- **Portable evidence packages:** versioned input/output manifests, machine-readable methods and paper-ready exports.
+- **Research delivery:** paper-ready tables and figures, explicit provenance of external assets, selective export and privacy review.
 - **Real-case acceptance:** use existing frozen datasets and predictions; verify full workflows without modifying held-out protocols.
 - **Product consolidation:** simplify navigation and documentation, strengthen accessibility, improve archive capacity and backup workflow.
 
