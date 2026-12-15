@@ -109,4 +109,20 @@ function packageSummary(v){
  }
  return lines.join('\n')+'\n';
 }
-return {KEY,MAX_BYTES,canonical,sha256,evidencePackage,verifyPackage,importPackage,packageSummary,protocol,decision,evidenceKinds,empty,validate,load,save,create,add,remove,rename,removeProject,item};});
+
+/* Cockpit is a derived read model. It never changes research evidence or infers a scientific verdict. */
+const cockpitGroups={inputs:['dataset','suite','notebook','model','study'],runs:['report','notebook-run'],analysis:['reduction','data','paired','shift','repair','correction','inference'],judgment:['protocol','decision']};
+function cockpit(p,protocolId=null){
+ if(!p)return null;
+ const items=p.items,byId=new Map(items.map(a=>[a.id,a])),protocols=items.filter(a=>a.kind==='protocol'),q=protocols.find(a=>a.id===protocolId)||protocols[0]||null;
+ // Archive order is newest first; timestamps are display metadata, not trusted chronology.
+ const decisions=q?items.filter(a=>a.kind==='decision'&&a.data.protocolId===q.id):[],latest=decisions[0]||null;
+ const criteria=q?q.data.criteria.map((label,i)=>({label,status:latest?.data.assessments[i]?.status||'unassessed',reason:latest?.data.assessments[i]?.reason||'',evidence:(latest?.data.assessments[i]?.evidence||[]).map(id=>({id,name:byId.get(id)?.name||id,kind:byId.get(id)?.kind||null}))})):[];
+ const counts={pass:0,fail:0,unknown:0,unassessed:0};for(const c of criteria)counts[c.status]++;
+ const groups=Object.entries(cockpitGroups).map(([id,kinds])=>({id,count:items.filter(a=>kinds.includes(a.kind)).length}));
+ const runs=items.filter(a=>a.kind==='notebook-run'||a.kind==='report').map(a=>({id:a.id,name:a.name,kind:a.kind,date:a.date,status:a.kind==='notebook-run'?a.data.status:a.data.cancelled?'cancelled':a.data.complete?'completed':'incomplete',ok:a.kind==='notebook-run'?a.data.entries.filter(e=>e.status==='ok').length:a.data.results.filter(e=>e.verdict==='pass').length,total:a.kind==='notebook-run'?a.data.entries.length:a.data.suite.cases.length}));
+ const missing=[];for(const a of items.filter(a=>a.kind==='notebook'))for(const c of a.data.cells)if(c.asset){try{N.asset(c,items)}catch(e){missing.push({notebookId:a.id,cellId:c.id,assetId:c.asset})}}
+ const next=!q?'protocol':!latest?'assess':latest.data.verdict==='archive'?'archive':latest.data.verdict==='continue'?'continue':'review';
+ return {projectId:p.id,artifacts:items.length,groups,protocols:protocols.map(a=>({id:a.id,name:a.name,timing:a.data.timing})),protocol:q?{id:q.id,...q.data}:null,decision:latest?{id:latest.id,date:latest.date,verdict:latest.data.verdict,rationale:latest.data.rationale}:null,criteria,counts,runs,missing,next,recent:items.slice(0,5).map(a=>({id:a.id,name:a.name,kind:a.kind,date:a.date}))};
+}
+return {KEY,MAX_BYTES,cockpit,canonical,sha256,evidencePackage,verifyPackage,importPackage,packageSummary,protocol,decision,evidenceKinds,empty,validate,load,save,create,add,remove,rename,removeProject,item};});
