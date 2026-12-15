@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-alpha.17 — evidence lineage (Stage 33)
+
+- Project-scoped graph of declared hypotheses, criteria, historical decisions and cited evidence.
+- Source-reference status, node tracing, asset navigation and JSON export.
+- Responsive bilingual graph integrated into the project cockpit.
+- [Release notes](docs/releases/v0.2.0-alpha.17.md).
+
 ## 0.2.0-alpha.16 — publication figures (Stage 32)
 
 - Paired difference chart with descriptive limits and complete-pair provenance.
