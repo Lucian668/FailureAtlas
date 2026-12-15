@@ -34,8 +34,34 @@ with sync_playwright() as p:
     heat=add_chart('correlation');
     for col in ['truth','prediction','residual','temperature']:heat.locator('.nb-chart-fields label').filter(has_text=col).locator('input').check()
     expect(heat.locator('svg rect[role=button]')).to_have_count(16);heat.locator('svg rect[role=button]').nth(2).click();expect(heat.locator('.nb-chart-detail')).to_contain_text('n=90');heat.locator('.nb-science-chart').screenshot(path=str(OUT/'heatmap-zh.png'))
+    # New paired-difference plot and reusable publication settings.
+    diff=add_chart('difference','truth','prediction')
+    expect(diff.locator('.nb-science-chart > svg circle')).to_have_count(90)
+    expect(diff.locator('.nb-science-chart > svg')).to_contain_text('非置信区间')
+    diff.locator('.nb-science-chart > svg circle').first.click()
+    expect(diff.locator('.nb-chart-detail')).to_contain_text('#1:')
+    pub=diff.locator('.nb-publication');pub.locator('summary').click()
+    title=pub.get_by_role('textbox',name='图表标题');title.fill('配对残差分析 / Paired residuals');title.press('Tab')
+    if not pub.evaluate('e=>e.open'):pub.locator('summary').click()
+    pub.get_by_role('combobox',name='配色').select_option('mono')
+    if not pub.evaluate('e=>e.open'):pub.locator('summary').click()
+    pub.get_by_role('combobox',name='SVG 宽度（像素）').select_option('900')
+    if not pub.evaluate('e=>e.open'):pub.locator('summary').click()
+    expect(pub.locator('.nb-publication-preview > svg')).to_have_attribute('width','900')
+    with page.expect_download() as dl:diff.get_by_text('导出 SVG',exact=True).click()
+    figure_svg=Path(dl.value.path()).read_text();root=ElementTree.fromstring(figure_svg)
+    assert root.attrib['width']=='900' and 'Paired residuals' in figure_svg and 'tabindex=' not in figure_svg
+    with page.expect_download() as dl:diff.get_by_text('CSV 数据表',exact=True).click()
+    assert len(Path(dl.value.path()).read_text().splitlines())==91
+    with page.expect_download() as dl:diff.get_by_text('LaTeX 三线表',exact=True).click()
+    tex=Path(dl.value.path()).read_text();assert '\\toprule' in tex and '\\bottomrule' in tex and 'sample SD' in tex
+    with page.expect_download() as dl:pub.get_by_text('导出图表证据 JSON',exact=True).click()
+    frozen=json.loads(Path(dl.value.path()).read_text());assert frozen['schema']=='fa-publication-figure-1' and frozen['result']['n']==90
+    assert frozen['source']['text']==data and frozen['config']['figure']['palette']=='mono'
+    pub.get_by_text('归档图表证据',exact=True).click()
+    diff.locator('.nb-science-chart').screenshot(path=str(OUT/'difference-publication-zh.png'))
     page.locator('#nb-save').click();expect(page.locator('#nb-state')).to_contain_text('就绪');
-    page.locator('nav a[href="#projects"]').click();page.locator('#artifact-list').get_by_text('打开 Notebook').click();expect(page.locator('.nb-science-chart')).to_have_count(3)
-    page.locator('#language').select_option('en');expect(page.locator('.nb-science-chart')).to_have_count(3);page.locator('#language').select_option('zh');page.evaluate('scrollTo(0,0)');page.screenshot(path=str(OUT/'science-notebook-zh.png'),full_page=True)
+    page.locator('nav a[href="#projects"]').click();page.locator('#artifact-list').get_by_text('打开图表',exact=True).click();expect(page.locator('.publication-dialog > svg')).to_have_attribute('width','900');expect(page.locator('.publication-dialog')).to_contain_text('Paired residuals');page.locator('.publication-dialog').get_by_text('关闭',exact=True).click();page.locator('#artifact-list').get_by_text('打开 Notebook').click();expect(page.locator('.nb-science-chart')).to_have_count(4)
+    page.locator('#language').select_option('en');expect(page.locator('.nb-science-chart')).to_have_count(4);page.locator('#language').select_option('zh');page.evaluate('scrollTo(0,0)');page.screenshot(path=str(OUT/'science-notebook-zh.png'),full_page=True)
     page.set_viewport_size({'width':390,'height':844});assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.screenshot(path=str(OUT/'science-notebook-mobile.png'),full_page=True)
     assert not errors,errors;browser.close();print('PASS: science charts, keyboard selection, SVG/JSON export, project restore, bilingual/mobile')
